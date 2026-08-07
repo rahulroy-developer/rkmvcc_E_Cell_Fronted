@@ -1,42 +1,49 @@
-# Project Roadmap
+# Engineering Roadmap
 
-The E-Cell Web Portal development is broken down into the following phases:
+This document outlines the strategic product vision and the chronological engineering milestones for the E-Cell Web Portal. It is structured into defined Epics to facilitate sprint planning and issue tracking.
 
-## Phase 1: Foundation & Backend Setup
-- [ ] Initialize Node.js/Express server and React/Vite client folder structures.
-- [ ] Setup MongoDB connection and Mongoose schemas (User, Team, Task, Notice, etc.).
-- [ ] Implement error handling middlewares and input validation logic.
-- [ ] Implement `multer` for local file uploads (`/uploads` directory).
+## Product Vision
 
-## Phase 2: Authentication & Onboarding
-- [ ] Build the single signup endpoint.
-- [ ] Implement the 3 separate login routes for Member, Admin, and Super Admin.
-- [ ] Configure JWT token namespaces and backend route guards (RBAC).
-- [ ] Build the Onboarding flow (Profile completion enforcement).
-- [ ] Create the Verification queue for Admins to approve new signups.
+To build a secure, highly scalable, and user-friendly portal that manages the internal operations of the Entrepreneurship Cell while seamlessly presenting public-facing data to the wider student body. The system must enforce strict role-based access control (RBAC) and maintain an immutable audit trail for critical organizational decisions via a multi-signature approval flow.
 
-## Phase 3: Core Logic & 3-Admin Approvals
-- [ ] Implement the `ApprovalRequest` system.
-- [ ] Create the Notice submission and publishing logic (tied to approvals).
-- [ ] Create member deactivation/reactivation/deletion logic (tied to approvals).
-- [ ] Implement the `node-cron` job to expire old approval requests.
-- [ ] Ensure duplicate-vote prevention and audit logging.
+## Epics & Milestones
 
-## Phase 4: Tasks, Teams & Calendar Integration
-- [ ] Build the Super Admin endpoints to create Teams and assign members.
-- [ ] Implement Task creation, assignment, and submission routes.
-- [ ] Integrate Google Calendar API for automatic Meet link generation on Event creation.
-- [ ] Integrate Nodemailer for email notifications (task deadlines, verifications, meetings).
+### Epic 1: Foundation & Backend Architecture
+- [ ] **Setup Monorepo Structure:** Initialize Node.js/Express service and React/Vite client.
+- [ ] **Database Provisioning:** Configure MongoDB connection pooling and define Mongoose schemas (User, Team, Task, Notice, ApprovalRequest).
+- [ ] **Error Handling:** Implement centralized error catching middlewares and schema validation (Joi/Zod) at the API boundary.
+- [ ] **Storage Strategy:** Implement `multer` for local file parsing, and abstract an interface for future cloud storage integration.
 
-## Phase 5: Frontend Development & Dashboard UI
-- [ ] Setup React Router with protected routes based on the 3 roles.
-- [ ] Build the Public-facing site (Home, About, Team, Notice).
-- [ ] Build the Member Dashboard (Task view, submissions, notifications).
-- [ ] Build the Admin/Super Admin Dashboard (Task management, approval voting UI, Team management).
-- [ ] Build the Digital ID Card component and integrate `qrcode` generation.
-- [ ] Build the public "Verify Member" page accessible via the QR code.
+### Epic 2: Identity & Access Management (IAM)
+- [ ] **Unified Registration:** Build a single signup endpoint with secure password hashing (bcrypt).
+- [ ] **Role-Based Login:** Implement three distinct authentication routes (Member, Admin, Super Admin).
+- [ ] **Token Issuance:** Configure JWT generation with isolated namespaces and scoped payloads.
+- [ ] **Authorization Middleware:** Build robust backend route guards to verify JWT validity and enforce RBAC.
+- [ ] **Verification Pipeline:** Build the Onboarding flow enforcing profile completion and the Admin Verification queue.
 
-## Phase 6: Polish & Deployment
-- [ ] Perform security review (rate limiting, file validation, authorization bypass checks).
-- [ ] Refine the UI/UX with a modern design system.
-- [ ] Setup production deployment (e.g., Docker, VPS, Nginx, or standard PaaS).
+### Epic 3: Core Business Logic & Consensus Protocol
+- [ ] **State Machine Definition:** Implement the `ApprovalRequest` entity to track pending multi-admin actions.
+- [ ] **Voting Mechanism:** Build endpoints for Admins to cast and retract votes on pending requests, ensuring duplicate-vote prevention and audit logging.
+- [ ] **Automated Execution:** Write the logic to automatically execute the target action (e.g., publishing a notice) once the 3-vote threshold is met.
+- [ ] **Expiration Service:** Implement a `node-cron` scheduled job to expire pending approval requests older than 7 days.
+
+### Epic 4: Team Operations & Real-Time Communication
+- [ ] **Team Provisioning:** Build Super Admin endpoints to establish Teams and assign members/admins.
+- [ ] **Task Engine:** Implement Task creation, assignment, tracking, and submission routes.
+- [ ] **Real-Time Chat:** Integrate `socket.io` for partitioned, real-time messaging within Teams.
+- [ ] **Multicloud Integration:** Integrate AWS S3 or GCP Storage SDKs for handling chat document and image uploads.
+- [ ] **Calendar Integration:** Integrate the Google Calendar API for automated event creation and Google Meet link generation.
+- [ ] **SMTP Notifications:** Integrate Nodemailer for dispatching critical event-driven emails (task deadlines, verifications, meeting invites).
+
+### Epic 5: Frontend Dashboard & Public Interface
+- [ ] **Routing Strategy:** Setup React Router with protected routes mapping to the 3 distinct roles.
+- [ ] **Public Views:** Build the SEO-optimized public-facing site (Home, About, Team, Notices).
+- [ ] **Member Experience:** Build the Member Dashboard focusing on Task views, submissions, and the Chat interface.
+- [ ] **Admin Operations:** Build the Admin Dashboard focusing on Task management, the approval voting interface, and Team oversight.
+- [ ] **Digital Identity:** Build the Digital ID Card React component and integrate `qrcode` generation for real-time verification mapping.
+
+### Epic 6: Security Audit & Production Deployment
+- [ ] **Security Hardening:** Implement rate limiting (express-rate-limit), HTTP header security (Helmet), and sanitize inputs to prevent NoSQL injection.
+- [ ] **UX Polish:** Refine the interface utilizing a standardized design system (e.g., Material UI or Tailwind CSS).
+- [ ] **CI/CD Pipeline:** Setup GitHub Actions for automated testing and build validation.
+- [ ] **Deployment:** Containerize the application using Docker and deploy to production infrastructure (VPS, Nginx reverse proxy, or PaaS).
