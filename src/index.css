@@ -2,11 +2,264 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================ */
+/* LIGHT THEME (default)                                        */
+/* ============================================================ */
 @layer base {
-  body {
-    @apply bg-obsidian text-brilliant font-sans antialiased;
+  :root {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 6%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 14%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 20%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 217.2 91.2% 59.8%;
+    --radius: 0.5rem;
+    /* Sidebar */
+    --sidebar: 222.2 84% 5.5%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 217.2 91.2% 59.8%;
+    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
+    --sidebar-accent: 217.2 32.6% 17.5%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217.2 32.6% 20%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
+  /* ============================================================ */
+  /* DARK THEME — shadcn standard `.dark` class                   */
+  /* ============================================================ */
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 6%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 14%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 20%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 217.2 91.2% 59.8%;
+    /* Sidebar */
+    --sidebar: 222.2 84% 5.5%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 217.2 91.2% 59.8%;
+    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
+    --sidebar-accent: 217.2 32.6% 17.5%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217.2 32.6% 20%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  /* ============================================================ */
+  /* LIGHT THEME — portal light mode                              */
+  /* ============================================================ */
+  .theme-light {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    /* Sidebar */
+    --sidebar: 210 40% 98%;
+    --sidebar-foreground: 222.2 84% 4.9%;
+    --sidebar-primary: 221.2 83.2% 53.3%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222.2 47.4% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 221.2 83.2% 53.3%;
+  }
+
+  /* ============================================================ */
+  /* MONOCHROME THEME — pure white bg, pure black details         */
+  /* ============================================================ */
+  .theme-monochrome {
+    --background: 0 0% 100%;          /* #ffffff */
+    --foreground: 0 0% 0%;            /* #000000 */
+    --card: 0 0% 96%;                 /* very light grey card */
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 0% 0%;               /* black primary button */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 92%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 30%;
+    --accent: 0 0% 88%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 0% 20%;          /* dark grey for destructive — no red */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 80%;
+    --input: 0 0% 92%;
+    --ring: 0 0% 0%;
+    /* Sidebar */
+    --sidebar: 0 0% 96%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 0 0% 0%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 88%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 80%;
+    --sidebar-ring: 0 0% 0%;
+  }
+
+  /* ============================================================ */
+  /* NEGATIVE THEME — pure black bg, pure white details           */
+  /* ============================================================ */
+  .theme-negative {
+    --background: 0 0% 0%;            /* #000000 */
+    --foreground: 0 0% 100%;          /* #ffffff */
+    --card: 0 0% 6%;                  /* very dark grey card */
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 0%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 0% 100%;             /* white primary button */
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 0 0% 14%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 0% 80%;          /* light grey for destructive — no red */
+    --destructive-foreground: 0 0% 0%;
+    --border: 0 0% 20%;
+    --input: 0 0% 10%;
+    --ring: 0 0% 100%;
+    /* Sidebar */
+    --sidebar: 0 0% 3%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 14%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 0 0% 100%;
+  }
+}
+
+/* ============================================================ */
+/* BASE STYLES                                                   */
+/* ============================================================ */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    box-sizing: border-box;
+  }
+
+  /* Public E-Cell website body — retains its own dark obsidian look */
+  body {
+    background-color: #050505;
+    color: #FFFFFF;
+    @apply font-sans antialiased;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
+  }
+
+  /* Portal root: overrides body styles so the portal is fully theme-aware */
+  .portal-root {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    @apply font-sans antialiased;
+    min-height: 100dvh;
+  }
+}
+
+/* ============================================================ */
+/* GRAYSCALE ENFORCEMENT — strips ALL hardcoded Tailwind colors  */
+/* (emerald, blue, purple, rose, amber…) from the portal UI     */
+/* so monochrome and negative are truly colour-free.            */
+/* ============================================================ */
+html.theme-monochrome .portal-root {
+  filter: grayscale(1);
+}
+
+html.theme-negative .portal-root {
+  filter: grayscale(1);
+}
+
+/* Strip gradient backgrounds that become grey under grayscale filter.
+   Any element with a bg-gradient inside the portal becomes pure bg-background. */
+html.theme-monochrome .portal-root [class*="bg-gradient"],
+html.theme-monochrome .portal-root [class*="from-slate"],
+html.theme-monochrome .portal-root [class*="from-gray"],
+html.theme-monochrome .portal-root [class*="via-slate"],
+html.theme-monochrome .portal-root [class*="to-slate"],
+html.theme-monochrome .portal-root [class*="to-emerald"],
+html.theme-monochrome .portal-root [class*="backdrop-blur"] {
+  background-image: none !important;
+  background-color: hsl(var(--card)) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html.theme-negative .portal-root [class*="bg-gradient"],
+html.theme-negative .portal-root [class*="from-slate"],
+html.theme-negative .portal-root [class*="from-gray"],
+html.theme-negative .portal-root [class*="via-slate"],
+html.theme-negative .portal-root [class*="to-slate"],
+html.theme-negative .portal-root [class*="to-emerald"],
+html.theme-negative .portal-root [class*="backdrop-blur"] {
+  background-image: none !important;
+  background-color: hsl(var(--card)) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================ */
+/* UTILITIES                                                     */
+/* ============================================================ */
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 99px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground));
   }
 }

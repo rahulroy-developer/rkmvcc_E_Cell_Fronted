@@ -1,90 +1,67 @@
-# E-Cell Web Portal
+# E-Cell RKMVCC - Developer Documentation
 
-A full-stack web application built for the college Entrepreneurship Cell (E-Cell) using the MERN stack. This repository serves as the core infrastructure for both the public-facing organization website and the secure, internal administration dashboard.
+This document serves as a deep dive into the E-Cell RKMVCC digital platform, detailing the architecture, design choices, and core logic for future maintainers.
 
-## System Context
+## Directory Structure
 
-The system is bifurcated into two primary access contexts:
-- **Public Site:** A read-only interface providing unauthenticated users with access to public notices, upcoming events, and the core team directory.
-- **Internal Dashboard:** A secure, role-based portal for E-Cell members to manage tasks, schedules, communications, and organizational operations.
-
-## Core Features
-
-- **Multi-Tier Authentication:** Independent authentication flows enforcing strict namespaces for Normal Members, Admins, and Super Admins via stateless JWTs.
-- **Onboarding & Verification Pipeline:** Automated workflows requiring profile completion and Admin verification prior to dashboard access provisioning.
-- **Cryptographic Digital ID Generation:** Dynamic, QR-coded identification cards automatically generated for verified members to prove authenticity.
-- **Consensus Approval State Machine:** Critical state mutations (e.g., publishing global notices, member deactivation) are guarded by a 3-Admin consensus threshold to prevent unilateral actions.
-- **Task & Schedule Management:** End-to-end task assignment and submission tracking, coupled with Google Calendar API integration for automated Google Meet link provisioning.
-- **Team Chat & Document Sharing:** Real-time WebSocket-based messaging within partitioned teams, supporting multicloud object storage for document and image attachments.
-- **Automated Event Notifications:** Event-driven in-app notifications and chronologically scheduled SMTP email dispatches for deadlines and meetings.
-
-## Tech Stack
-
-### Frontend
-- **Framework:** React (Vite)
-- **Routing:** React Router
-- **State Management:** Context API (or Redux Toolkit)
-- **HTTP Client:** Axios
-
-### Backend
-- **Core Runtime:** Node.js with Express
-- **Database:** MongoDB (Object Document Mapping via Mongoose)
-- **Authentication:** `jsonwebtoken` (JWT)
-- **Real-Time Communication:** `socket.io` (WebSockets)
-- **Cloud Storage:** Multicloud Storage SDK (e.g., AWS S3, Google Cloud Storage)
-- **External APIs:** `googleapis` (Google Calendar)
-- **Email Service:** `nodemailer` (SMTP)
-- **Background Jobs:** `node-cron`
-- **Utilities:** `qrcode` (ID Generation), `multer` (Local File Parsing)
-
-## Quick Start & Local Development
-
-### Prerequisites
-- Node.js (v18 or higher recommended)
-- MongoDB instance (Local or Atlas)
-- Google Cloud Console Project (with Calendar API enabled and Service Account credentials)
-- Cloud Storage Account (AWS S3 or GCP Storage bucket)
-
-### Environment Variables
-Create a `.env` file in the `server/` directory and configure the following variables:
-```bash
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/ecell_db
-JWT_SECRET=your_super_secret_key
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=user@example.com
-SMTP_PASS=password
-GOOGLE_CALENDAR_CLIENT_ID=your_client_id
-GOOGLE_CALENDAR_CLIENT_SECRET=your_client_secret
-CLOUD_STORAGE_BUCKET=your_bucket_name
+```text
+E-Cell-Website/
+├── docs/                   # Developer documentation
+├── server/                 # Express.js Backend
+│   ├── config/             # Database connection setup
+│   ├── controllers/        # Business logic for API endpoints
+│   ├── jobs/               # Background cron jobs (e.g. status rotation)
+│   ├── middleware/         # Auth verification and Cloudinary upload logic
+│   ├── models/             # Mongoose schemas (User, Task, Notice, ApprovalRequest)
+│   ├── routes/             # API routing definitions
+│   └── utils/              # Helper functions (ID generation, etc.)
+└── src/                    # React Vite Frontend
+    ├── components/         # Public website components
+    ├── pages/              # Public website pages
+    └── team-portal/        # Internal Team Portal application
+        ├── components/     # UI components (Shadcn) scoped to the portal
+        ├── layouts/        # Dashboard layouts per role
+        └── pages/          # Portal views (Admin, SuperAdmin, Member)
 ```
 
-### Installation
-1. Clone the repository.
-2. Install server dependencies:
-   ```bash
-   cd server
-   npm install
-   ```
-3. Install client dependencies:
-   ```bash
-   cd ../client
-   npm install
-   ```
-4. Start the development servers:
-   ```bash
-   # Terminal 1 (Backend)
-   cd server && npm run dev
+## Theming Architecture
 
-   # Terminal 2 (Frontend)
-   cd client && npm run dev
-   ```
+The application handles theming in two entirely different ways depending on the environment:
 
-## Documentation Directory
+1. **Public Website (`src/components`, `src/pages`)**:
+   - Uses hardcoded Tailwind classes.
+   - Fixed to a dark, space-themed aesthetic to match the 3D Earth hero.
 
-Comprehensive technical documentation is maintained within the `docs/` directory:
-- [System Architecture & Data Models](./architecture.md)
-- [Engineering Roadmap](./roadmap.md)
-- [Coding Guidelines](./coding-guidelines.md)
-- [Contributing Standards](./CONTRIBUTING.md)
+2. **Team Portal (`src/team-portal`)**:
+   - Driven by CSS custom variables in `src/index.css`.
+   - The user selects a theme (Default/Dark, Light, Monochrome, Negative) which maps to a class on the `<html>` element (`.theme-light`, `.theme-monochrome`, etc.).
+   - The portal elements are wrapped in a `.portal-root` class.
+   - **Monochrome & Negative Logic**: To force these themes without rewriting every gradient in the app, `index.css` applies a `grayscale(1)` filter to `.portal-root`. It also aggressively overrides any elements containing `bg-gradient` to strip out muddy background colors that result from grayscaling gradients.
+
+## Authentication & Role Elevation
+
+- **Authentication**: JWT based. Each role (Member, Admin, Super Admin) signs its tokens with a *different* secret key.
+- **Middleware (`server/middleware/authMiddleware.js`)**: Decodes the JWT using a cascading fallback (tries Member, then Admin, then Super Admin) to accurately authorize endpoints.
+
+## 3-Admin Quorum (Governance)
+
+To prevent unilateral malicious actions, critical operations (deleting a member, publishing a notice, changing roles) are locked behind a consensus mechanism.
+
+1. An admin initiates an action. It creates an `ApprovalRequest` document.
+2. The request enters a `pending` state and requires exactly 3 "Approve" votes from 3 *distinct* admins within 7 days.
+3. If it reaches 3 votes, the original target action is executed automatically.
+4. **Super Admin Bypass**: A Super Admin is supreme. If they vote "Approve" or "Reject", the requirement for 3 votes is immediately overridden and the action executes instantly. See `voteOnApprovalRequest` in `server/controllers/adminController.js`.
+
+## Cloudinary Uploads
+
+File uploads are handled by `multer-storage-cloudinary` in `server/middleware/uploadMiddleware.js`.
+- **Avatars**: Uploaded to the `ecell_avatars` folder, restricted to images, and automatically cropped/resized.
+- **Documents**: Uploaded to the `ecell_docs` folder, configured to automatically detect the file type (`resource_type: 'auto'`) to allow PDFs, DOCX, and Zips.
+- The Cloudinary secure URL is automatically saved to the MongoDB document (e.g., `user.profilePic = req.file.path`).
+
+## ID Card Generation
+
+Digital ID cards are generated via `server/controllers/profileController.js`.
+- Generates a QR code payload embedding the user's verification URL.
+- The API blocks unverified normal members from generating a card.
+- Super Admins bypass this block automatically, and their profile is "auto-healed" if they are missing an `ecellId`.
