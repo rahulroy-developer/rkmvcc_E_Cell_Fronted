@@ -1,0 +1,67 @@
+import multer from 'multer';
+import path from 'path';
+import { v2 as cloudinary } from 'cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
+
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+// Cloudinary storage for Avatars (Profile Pics)
+const avatarStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'ecell_avatars',
+    allowed_formats: ['jpeg', 'jpg', 'png', 'webp'],
+    transformation: [{ width: 500, height: 500, crop: 'limit' }]
+  }
+});
+
+// Cloudinary storage for General Documents/Attachments
+const generalStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: async (req, file) => {
+    // Determine the resource type based on mime type. 'auto' usually works best.
+    return {
+      folder: 'ecell_docs',
+      resource_type: 'auto', 
+      // allowing a variety of files (pdf, images, etc.)
+    };
+  }
+});
+
+// Image file filter
+const imageFilter = (req, file, cb) => {
+  const allowedMime = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+  if (allowedMime.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only JPEG, PNG, and WebP image formats are permitted.'), false);
+  }
+};
+
+// General document file filter for task attachments/submissions
+const generalFilter = (req, file, cb) => {
+  const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.pdf', '.zip', '.docx', '.pptx', '.txt'];
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (allowedExts.includes(ext)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Unsupported attachment type. Allowed: images, PDF, ZIP, DOCX, PPTX.'), false);
+  }
+};
+
+export const uploadAvatar = multer({
+  storage: avatarStorage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: imageFilter
+});
+
+export const uploadGeneral = multer({
+  storage: generalStorage,
+  limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit
+  fileFilter: generalFilter
+});
