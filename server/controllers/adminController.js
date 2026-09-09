@@ -156,7 +156,43 @@ export const requestMemberAction = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Target user not found.' });
     }
 
-    // Auto-deactivate immediately if deactivation or deletion is initiated
+    const isSuperAdmin = req.user.role === 'superadmin';
+
+    // Super Admin Unilateral Override: Executes immediately without requiring 3-admin consensus
+    if (isSuperAdmin) {
+      if (actionType === 'deactivate_member') {
+        targetUser.status = 'deactivated';
+      } else if (actionType === 'reactivate_member') {
+        targetUser.status = 'active';
+      } else if (actionType === 'delete_member') {
+        targetUser.status = 'deleted';
+      }
+      await targetUser.save();
+
+      await logAudit({
+        actorId: req.user._id,
+        actorName: req.user.name,
+        role: req.user.role,
+        action: `SUPER_ADMIN_OVERRIDE_${actionType.toUpperCase()}`,
+        targetType: 'User',
+        targetId: targetUser._id,
+        details: { targetUserId: targetUser._id, reason, status: targetUser.status },
+        req
+      });
+
+      return res.status(200).json({
+        success: true,
+        executed: true,
+        message: `Action executed immediately via Super Admin authority. Member status updated to ${targetUser.status}.`,
+        user: {
+          id: targetUser._id,
+          name: targetUser.name,
+          status: targetUser.status
+        }
+      });
+    }
+
+    // Regular Admin workflow: Auto-deactivate immediately if deactivation or deletion is initiated
     if (actionType === 'deactivate_member' || actionType === 'delete_member') {
       targetUser.status = 'deactivated';
       await targetUser.save();

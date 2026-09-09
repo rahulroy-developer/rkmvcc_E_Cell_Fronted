@@ -100,6 +100,30 @@ export const PortalAuthProvider = ({ children }) => {
     return null;
   };
 
+  // Sync fresh profile on mount whenever token exists
+  useEffect(() => {
+    if (memberToken) {
+      refreshMemberProfile();
+    }
+  }, [memberToken]);
+
+  // Update active user in state and localStorage across all roles
+  const updateActiveUser = (updatedData) => {
+    if (superAdminUser) {
+      const merged = { ...superAdminUser, ...updatedData };
+      setSuperAdminUser(merged);
+      localStorage.setItem('ecell_superadmin_user', JSON.stringify(merged));
+    } else if (adminUser) {
+      const merged = { ...adminUser, ...updatedData };
+      setAdminUser(merged);
+      localStorage.setItem('ecell_admin_user', JSON.stringify(merged));
+    } else if (memberUser) {
+      const merged = { ...memberUser, ...updatedData };
+      setMemberUser(merged);
+      localStorage.setItem('ecell_member_user', JSON.stringify(merged));
+    }
+  };
+
   // Determine active user for theme syncing
   const activeUser = superAdminUser || adminUser || memberUser;
   const activeToken = superAdminToken || adminToken || memberToken;
@@ -180,6 +204,7 @@ export const PortalAuthProvider = ({ children }) => {
         loginSuperAdmin,
         logout,
         refreshMemberProfile,
+        updateActiveUser,
         theme,
         setTheme,
         activeUser,

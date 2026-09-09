@@ -29,7 +29,7 @@ const Navbar = ({ isZoomed, activeSection, setActiveSection }) => {
           <div className="absolute inset-0 bg-white/10 rounded-full blur-md group-hover:bg-white/20 transition-all duration-500" />
           <img
             src="/logo.jpg"
-            alt="RKMVCC E-Cell"
+            alt="ECell RKMVCC"
             className="relative w-12 h-12 md:w-20 md:h-20 object-contain rounded-full border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform duration-500"
           />
         </div>
@@ -135,16 +135,7 @@ const Navbar = ({ isZoomed, activeSection, setActiveSection }) => {
               })}
             </div>
 
-            {/* Bottom Team Portal Shortcut */}
-            <div className="pt-4 border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
-              <a
-                href="/team-portal"
-                className="w-full flex items-center justify-center gap-2 p-3.5 rounded-2xl bg-[#8ab4f8] text-black font-semibold text-xs tracking-wide active:scale-95 transition-transform shadow-[0_0_20px_rgba(138,180,248,0.25)]"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Access Team Portal</span>
-              </a>
-            </div>
+
           </motion.div>
         )}
       </AnimatePresence>

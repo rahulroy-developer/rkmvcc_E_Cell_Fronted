@@ -8,7 +8,7 @@ import React from 'react';
 export const Button = React.forwardRef(
   (
     {
-      className = '',
+      className = '/',
       variant = 'default',
       size = 'md',
       type = 'button',

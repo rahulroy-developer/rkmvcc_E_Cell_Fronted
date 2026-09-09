@@ -32,7 +32,7 @@ const transporter = createTransporter();
 
 export const sendEmail = async ({ to, subject, html, text }) => {
   try {
-    const from = process.env.EMAIL_FROM || '"RKMVCC E-Cell" <no-reply@ecell-rkmvcc.org>';
+    const from = process.env.EMAIL_FROM || '"ECell RKMVCC" <no-reply@ecell-rkmvcc.org>';
     const info = await transporter.sendMail({
       from,
       to,
@@ -52,7 +52,7 @@ export const emailTemplates = {
     subject: '🎉 Congratulations! Your E-Cell Membership is Verified',
     html: `
       <div style="font-family: Arial, sans-serif; background: #0f1117; color: #f1f5f9; padding: 24px; border-radius: 8px;">
-        <h2 style="color: #60a5fa; margin-bottom: 12px;">Welcome to RKMVCC E-Cell!</h2>
+        <h2 style="color: #60a5fa; margin-bottom: 12px;">Welcome to ECell RKMVCC!</h2>
         <p>Dear <strong>${name}</strong>,</p>
         <p>Your membership application has been reviewed and officially verified by the leadership team.</p>
         <div style="background: #1e293b; padding: 16px; border-radius: 6px; margin: 16px 0; border-left: 4px solid #3b82f6;">
@@ -60,7 +60,7 @@ export const emailTemplates = {
           <p style="margin: 6px 0 0 0; font-size: 22px; font-weight: bold; color: #ffffff; letter-spacing: 1px;">${ecellId}</p>
         </div>
         <p>You can now log in to the hidden Team Portal, view your assigned tasks, access meeting links, and download your Official Digital ID Card.</p>
-        <p style="margin-top: 24px; color: #94a3b8; font-size: 12px;">RKMVCC Entrepreneurship Cell &bull; Empowering Future Innovators</p>
+        <p style="margin-top: 24px; color: #94a3b8; font-size: 12px;">ECell RKMVCC &bull; Empowering Future Innovators</p>
       </div>
     `
   }),

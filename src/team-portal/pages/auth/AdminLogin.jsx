@@ -12,20 +12,20 @@ import api from '../../services/api';
 export const AdminLogin = () => {
   const navigate = useNavigate();
   const { loginAdmin } = usePortalAuth();
-  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [formData, setFormData] = useState({ email: '/', password: '/' });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('/');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError('/');
     setLoading(true);
 
     try {
       const res = await api.post('/auth/login/admin', formData);
       if (res.data?.success) {
         loginAdmin(res.data.token, res.data.user);
-        navigate('/team-portal/dashboard/admin');
+        navigate('/dashboard/admin');
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Admin authentication failed. Ensure you possess active admin privileges.');
@@ -99,7 +99,7 @@ export const AdminLogin = () => {
           Admin accounts are elevated exclusively by the Super Admin. No self-service registration.
         </p>
         <div className="text-center">
-          <Link to="/team-portal" className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/" className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
             ← Switch portal tier
           </Link>
         </div>

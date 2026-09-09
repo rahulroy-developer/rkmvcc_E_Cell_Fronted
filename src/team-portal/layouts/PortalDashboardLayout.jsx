@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, CheckSquare, IdCard, Video, Bell, Users, Vote,
   FileText, ShieldAlert, UserCheck, FolderKanban, LogOut, MoreHorizontal,
@@ -59,7 +60,7 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
   const handleLogout = () => {
     setMobileMoreOpen(false);
     logout(activeRole);
-    navigate(`/team-portal/login/${activeRole}`);
+    navigate(`/login/${activeRole}`);
   };
 
   const openNotifPanel = async () => {
@@ -100,40 +101,40 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
   const getAllNavItems = () => {
     if (activeRole === 'superadmin') {
       return [
-        { label: 'Overview', path: '/team-portal/dashboard/superadmin', icon: LayoutDashboard, mobilePrimary: true },
-        { label: 'Roster', path: '/team-portal/dashboard/admin/members', icon: Users, mobilePrimary: true },
-        { label: 'Consensus', path: '/team-portal/dashboard/admin/approvals', icon: Vote, mobilePrimary: true },
-        { label: 'Builder', path: '/team-portal/dashboard/superadmin/teams', icon: FolderKanban, mobilePrimary: true },
-        { label: 'Role Promotions', path: '/team-portal/dashboard/superadmin/roles', icon: UserCheck },
-        { label: 'Tasks Desk', path: '/team-portal/dashboard/admin/tasks', icon: CheckSquare },
-        { label: 'Notices Desk', path: '/team-portal/dashboard/admin/notices', icon: FileText },
-        { label: 'Meetings & Video', path: '/team-portal/dashboard/admin/meetings', icon: Video },
-        { label: 'System Audit Logs', path: '/team-portal/dashboard/superadmin/audit-logs', icon: ShieldAlert },
-        { label: 'Notifications', path: '/team-portal/dashboard/shared/notifications', icon: Bell, badge: unreadCount },
-        { label: 'Digital ID Card', path: '/team-portal/dashboard/shared/id-card', icon: IdCard },
+        { label: 'Overview', path: '/dashboard/superadmin', icon: LayoutDashboard, mobilePrimary: true },
+        { label: 'Roster', path: '/dashboard/admin/members', icon: Users, mobilePrimary: true },
+        { label: 'Consensus', path: '/dashboard/admin/approvals', icon: Vote, mobilePrimary: true },
+        { label: 'Builder', path: '/dashboard/superadmin/teams', icon: FolderKanban, mobilePrimary: true },
+        { label: 'Role Promotions', path: '/dashboard/superadmin/roles', icon: UserCheck },
+        { label: 'Tasks Desk', path: '/dashboard/admin/tasks', icon: CheckSquare },
+        { label: 'Notices Desk', path: '/dashboard/admin/notices', icon: FileText },
+        { label: 'Meetings & Video', path: '/dashboard/admin/meetings', icon: Video },
+        { label: 'System Audit Logs', path: '/dashboard/superadmin/audit-logs', icon: ShieldAlert },
+        { label: 'Notifications', path: '/dashboard/shared/notifications', icon: Bell, badge: unreadCount },
+        { label: 'Digital ID Card', path: '/dashboard/shared/id-card', icon: IdCard },
       ];
     }
 
     if (activeRole === 'admin') {
       return [
-        { label: 'Overview', path: '/team-portal/dashboard/admin', icon: LayoutDashboard, mobilePrimary: true },
-        { label: 'Roster', path: '/team-portal/dashboard/admin/members', icon: Users, mobilePrimary: true },
-        { label: 'Approvals', path: '/team-portal/dashboard/admin/approvals', icon: Vote, mobilePrimary: true },
-        { label: 'Tasks Desk', path: '/team-portal/dashboard/admin/tasks', icon: CheckSquare, mobilePrimary: true },
-        { label: 'Notices & Pubs', path: '/team-portal/dashboard/admin/notices', icon: FileText },
-        { label: 'Meetings & Meet', path: '/team-portal/dashboard/admin/meetings', icon: Video },
-        { label: 'Notifications', path: '/team-portal/dashboard/shared/notifications', icon: Bell, badge: unreadCount },
-        { label: 'Digital ID Card', path: '/team-portal/dashboard/shared/id-card', icon: IdCard },
+        { label: 'Overview', path: '/dashboard/admin', icon: LayoutDashboard, mobilePrimary: true },
+        { label: 'Roster', path: '/dashboard/admin/members', icon: Users, mobilePrimary: true },
+        { label: 'Approvals', path: '/dashboard/admin/approvals', icon: Vote, mobilePrimary: true },
+        { label: 'Tasks Desk', path: '/dashboard/admin/tasks', icon: CheckSquare, mobilePrimary: true },
+        { label: 'Notices & Pubs', path: '/dashboard/admin/notices', icon: FileText },
+        { label: 'Meetings & Meet', path: '/dashboard/admin/meetings', icon: Video },
+        { label: 'Notifications', path: '/dashboard/shared/notifications', icon: Bell, badge: unreadCount },
+        { label: 'Digital ID Card', path: '/dashboard/shared/id-card', icon: IdCard },
       ];
     }
 
     // Normal Member
     return [
-      { label: 'Dashboard', path: '/team-portal/dashboard/member', icon: LayoutDashboard, mobilePrimary: true },
-      { label: 'Tasks', path: '/team-portal/dashboard/member/tasks', icon: CheckSquare, mobilePrimary: true },
-      { label: 'Digital ID', path: '/team-portal/dashboard/shared/id-card', icon: IdCard, mobilePrimary: true },
-      { label: 'Meetings', path: '/team-portal/dashboard/member/meetings', icon: Video, mobilePrimary: true },
-      { label: 'Alerts', path: '/team-portal/dashboard/shared/notifications', icon: Bell, badge: unreadCount }
+      { label: 'Dashboard', path: '/dashboard/member', icon: LayoutDashboard, mobilePrimary: true },
+      { label: 'Tasks', path: '/dashboard/member/tasks', icon: CheckSquare, mobilePrimary: true },
+      { label: 'Digital ID', path: '/dashboard/shared/id-card', icon: IdCard, mobilePrimary: true },
+      { label: 'Meetings', path: '/dashboard/member/meetings', icon: Video, mobilePrimary: true },
+      { label: 'Alerts', path: '/dashboard/shared/notifications', icon: Bell, badge: unreadCount }
     ];
   };
 
@@ -186,8 +187,12 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
     <div className="portal-root h-screen overflow-hidden flex flex-col md:flex-row antialiased selection:bg-primary/30 relative">
       
       {/* Background Watermark Logo */}
-      <div className="fixed inset-0 flex items-center justify-center opacity-[0.03] dark:opacity-[0.02] pointer-events-none z-0">
-        <img src="/logo.jpg" alt="Watermark" className="w-[80vw] max-w-[600px] object-contain grayscale" />
+      <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-0 select-none">
+        <img
+          src="/Logo-removebg-preview.png"
+          alt="Watermark"
+          className="w-[80vw] max-w-[620px] object-contain opacity-[0.065] dark:opacity-[0.055] transition-opacity duration-300"
+        />
       </div>
 
       {/* ========================================================================= */}
@@ -215,16 +220,23 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
                 <Link
                   key={idx}
                   to={item.path}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] group ${
+                  className={`relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors duration-150 active:scale-[0.98] group ${
                     isActive ? roleStyles.activeLink : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 relative z-10">
                     <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? roleStyles.activeIcon : 'text-muted-foreground group-hover:text-foreground'}`} />
                     <span className="truncate">{item.label}</span>
                   </div>
                   {Boolean(item.badge) && item.badge > 0 && (
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-primary text-primary-foreground shrink-0">{item.badge}</span>
+                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-primary text-primary-foreground shrink-0 relative z-10">{item.badge}</span>
+                  )}
+                  {isActive && (
+                    <motion.div
+                      layoutId="desktopActiveNavIndicator"
+                      className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 pointer-events-none"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                    />
                   )}
                 </Link>
               );
@@ -234,9 +246,9 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
 
         <div className="mt-auto pt-4 border-t border-border">
           {/* Settings / Profile Links */}
-          <Link to="/team-portal/dashboard/shared/profile" className="flex items-center gap-3 p-2 rounded-xl bg-secondary border border-border mb-2 hover:bg-accent transition-colors">
+          <Link to="/dashboard/shared/profile" className="flex items-center gap-3 p-2 rounded-xl bg-secondary border border-border mb-2 hover:bg-accent transition-colors">
             <div className="w-8 h-8 rounded-lg overflow-hidden border border-border shadow-inner">
-              <img src={profilePicUrl} alt="" className="w-full h-full object-cover" />
+              <img src={profilePicUrl} alt="/" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold truncate leading-tight">{currentUser?.name}</p>
@@ -257,7 +269,7 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
         <header className="md:hidden shrink-0 h-16 z-30 bg-background/80 backdrop-blur-2xl px-4 py-2 flex items-center justify-between select-none">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
-              to="/team-portal/dashboard/shared/profile"
+              to="/dashboard/shared/profile"
               className="flex items-center gap-2.5 min-w-0 active:scale-[0.98] transition-transform group"
               aria-label="Open profile settings"
             >
@@ -295,46 +307,54 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
               >
                 <Palette className="w-5 h-5" />
               </button>
-              {mobileThemeOpen && (
-                <div className="absolute right-0 mt-2 w-36 bg-card border border-border rounded-2xl shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <button
-                    type="button"
-                    onClick={() => { setTheme('light'); setMobileThemeOpen(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
-                      theme === 'light' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
-                    }`}
+              <AnimatePresence>
+                {mobileThemeOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: -8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: -8 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 mt-2 w-36 bg-card border border-border rounded-2xl shadow-2xl p-1 z-50"
                   >
-                    <Sun className="w-3.5 h-3.5" /> <span>Light</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setTheme('dark'); setMobileThemeOpen(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
-                      theme === 'dark' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
-                    }`}
-                  >
-                    <Moon className="w-3.5 h-3.5" /> <span>Dark</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setTheme('monochrome'); setMobileThemeOpen(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
-                      theme === 'monochrome' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
-                    }`}
-                  >
-                    <Droplet className="w-3.5 h-3.5" /> <span>Mono</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setTheme('negative'); setMobileThemeOpen(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
-                      theme === 'negative' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
-                    }`}
-                  >
-                    <Droplet className="w-3.5 h-3.5 rotate-180" /> <span>Negative</span>
-                  </button>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={() => { setTheme('light'); setMobileThemeOpen(false); }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
+                        theme === 'light' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
+                      }`}
+                    >
+                      <Sun className="w-3.5 h-3.5" /> <span>Light</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setTheme('dark'); setMobileThemeOpen(false); }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
+                        theme === 'dark' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
+                      }`}
+                    >
+                      <Moon className="w-3.5 h-3.5" /> <span>Dark</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setTheme('monochrome'); setMobileThemeOpen(false); }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
+                        theme === 'monochrome' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
+                      }`}
+                    >
+                      <Droplet className="w-3.5 h-3.5" /> <span>Mono</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setTheme('negative'); setMobileThemeOpen(false); }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-xs rounded-xl transition-colors ${
+                        theme === 'negative' ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-accent text-foreground'
+                      }`}
+                    >
+                      <Droplet className="w-3.5 h-3.5 rotate-180" /> <span>Negative</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Mobile Header Bell — Floating Notification Panel Toggle */}
@@ -351,96 +371,110 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
               </button>
 
               {/* Floating Notification Panel */}
-              {notifPanelOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setNotifPanelOpen(false)} />
-                  <div className="absolute right-0 top-full mt-2 w-[min(88vw,340px)] bg-card/95 backdrop-blur-2xl border border-border rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                    {/* Panel Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                      <div className="flex items-center gap-2">
-                        <Bell className="w-4 h-4 text-primary" />
-                        <span className="text-xs font-bold text-foreground">Notifications</span>
-                        {unreadCount > 0 && (
-                          <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-primary text-primary-foreground">{unreadCount}</span>
+              <AnimatePresence>
+                {notifPanelOpen && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="fixed inset-0 z-40"
+                      onClick={() => setNotifPanelOpen(false)}
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.94, y: -10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.94, y: -10 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-full mt-2 w-[min(88vw,340px)] bg-card/95 backdrop-blur-2xl border border-border rounded-2xl shadow-2xl z-50 overflow-hidden"
+                    >
+                      {/* Panel Header */}
+                      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                        <div className="flex items-center gap-2">
+                          <Bell className="w-4 h-4 text-primary" />
+                          <span className="text-xs font-bold text-foreground">Notifications</span>
+                          {unreadCount > 0 && (
+                            <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-primary text-primary-foreground">{unreadCount}</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={markAllNotifRead}
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                            title="Mark all read"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setNotifPanelOpen(false)}
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Notification List */}
+                      <div className="overflow-y-auto max-h-[60vh] divide-y divide-border">
+                        {notifLoading ? (
+                          <div className="divide-y divide-border">
+                            {[1, 2, 3].map((i) => (
+                              <div key={i} className="flex items-start gap-3 px-4 py-3">
+                                <Skeleton className="w-7 h-7 rounded-lg shrink-0 mt-0.5" />
+                                <div className="flex-1 space-y-1.5 min-w-0">
+                                  <Skeleton className="h-3 w-3/4 rounded-full" />
+                                  <Skeleton className="h-2.5 w-full rounded-full" />
+                                  <Skeleton className="h-2 w-1/3 rounded-full" />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : notifications.length === 0 ? (
+                          <div className="py-10 text-center text-xs text-muted-foreground">No notifications yet.</div>
+                        ) : (
+                          notifications.slice(0, 10).map((n) => (
+                            <div
+                              key={n._id}
+                              className={`flex items-start gap-3 px-4 py-3 transition-colors ${
+                                n.read ? 'opacity-70' : 'bg-primary/5 cursor-pointer hover:bg-primary/10'
+                              }`}
+                            >
+                              <div className={`mt-0.5 p-1.5 rounded-lg shrink-0 ${
+                                n.read ? 'bg-secondary text-muted-foreground' : 'bg-primary/10 text-primary'
+                              }`}>
+                                <Bell className="w-3 h-3" />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold text-foreground leading-tight truncate">{n.title}</p>
+                                <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug line-clamp-2">{n.message}</p>
+                                <span className="text-[9px] text-muted-foreground/70 mt-1 block">
+                                  <Clock className="w-2.5 h-2.5 inline mr-0.5" />
+                                  {new Date(n.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                              </div>
+                              {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-1.5" />}
+                            </div>
+                          ))
                         )}
                       </div>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={markAllNotifRead}
-                          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                          title="Mark all read"
-                        >
-                          <CheckCheck className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
+
+                      {/* View All Footer */}
+                      <div className="border-t border-border px-4 py-2.5">
+                        <Link
+                          to="/dashboard/shared/notifications"
                           onClick={() => setNotifPanelOpen(false)}
-                          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                          className="flex items-center justify-center gap-1 text-xs text-primary hover:underline font-semibold"
                         >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
+                          <span>View All Notifications</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
                       </div>
-                    </div>
-
-                    {/* Notification List */}
-                    <div className="overflow-y-auto max-h-[60vh] divide-y divide-border">
-                      {notifLoading ? (
-                        <div className="divide-y divide-border">
-                          {[1, 2, 3].map((i) => (
-                            <div key={i} className="flex items-start gap-3 px-4 py-3">
-                              <Skeleton className="w-7 h-7 rounded-lg shrink-0 mt-0.5" />
-                              <div className="flex-1 space-y-1.5 min-w-0">
-                                <Skeleton className="h-3 w-3/4 rounded-full" />
-                                <Skeleton className="h-2.5 w-full rounded-full" />
-                                <Skeleton className="h-2 w-1/3 rounded-full" />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : notifications.length === 0 ? (
-                        <div className="py-10 text-center text-xs text-muted-foreground">No notifications yet.</div>
-                      ) : (
-                        notifications.slice(0, 10).map((n) => (
-                          <div
-                            key={n._id}
-                            className={`flex items-start gap-3 px-4 py-3 transition-colors ${
-                              n.read ? 'opacity-70' : 'bg-primary/5 cursor-pointer hover:bg-primary/10'
-                            }`}
-                          >
-                            <div className={`mt-0.5 p-1.5 rounded-lg shrink-0 ${
-                              n.read ? 'bg-secondary text-muted-foreground' : 'bg-primary/10 text-primary'
-                            }`}>
-                              <Bell className="w-3 h-3" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-foreground leading-tight truncate">{n.title}</p>
-                              <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug line-clamp-2">{n.message}</p>
-                              <span className="text-[9px] text-muted-foreground/70 mt-1 block">
-                                <Clock className="w-2.5 h-2.5 inline mr-0.5" />
-                                {new Date(n.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                              </span>
-                            </div>
-                            {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-1.5" />}
-                          </div>
-                        ))
-                      )}
-                    </div>
-
-                    {/* View All Footer */}
-                    <div className="border-t border-border px-4 py-2.5">
-                      <Link
-                        to="/team-portal/dashboard/shared/notifications"
-                        onClick={() => setNotifPanelOpen(false)}
-                        className="flex items-center justify-center gap-1 text-xs text-primary hover:underline font-semibold"
-                      >
-                        <span>View All Notifications</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  </div>
-                </>
-              )}
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
@@ -453,22 +487,30 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
               <button onClick={() => setThemeMenuOpen(!themeMenuOpen)} className="p-2 rounded-xl bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Theme selector">
                 <Palette className="w-4 h-4" />
               </button>
-              {themeMenuOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50">
-                  <button onClick={() => {setTheme('light'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
-                    <Sun className="w-4 h-4" /> Light
-                  </button>
-                  <button onClick={() => {setTheme('dark'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
-                    <Moon className="w-4 h-4" /> Dark
-                  </button>
-                  <button onClick={() => {setTheme('monochrome'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'monochrome' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
-                    <Droplet className="w-4 h-4" /> Monochrome
-                  </button>
-                  <button onClick={() => {setTheme('negative'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'negative' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
-                    <Droplet className="w-4 h-4 rotate-180" /> Negative
-                  </button>
-                </div>
-              )}
+              <AnimatePresence>
+                {themeMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94, y: -8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.94, y: -8 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 mt-2 w-40 bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50"
+                  >
+                    <button onClick={() => {setTheme('light'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                      <Sun className="w-4 h-4" /> Light
+                    </button>
+                    <button onClick={() => {setTheme('dark'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                      <Moon className="w-4 h-4" /> Dark
+                    </button>
+                    <button onClick={() => {setTheme('monochrome'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'monochrome' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                      <Droplet className="w-4 h-4" /> Monochrome
+                    </button>
+                    <button onClick={() => {setTheme('negative'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'negative' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                      <Droplet className="w-4 h-4 rotate-180" /> Negative
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Desktop Header Bell — Floating Notification Panel */}
@@ -484,77 +526,99 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
               </button>
 
               {/* Floating Notification Panel */}
-              {notifPanelOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setNotifPanelOpen(false)} />
-                  <div className="absolute right-0 top-full mt-2 w-80 bg-card/95 backdrop-blur-2xl border border-border rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                      <div className="flex items-center gap-2">
-                        <Bell className="w-4 h-4 text-primary" />
-                        <span className="text-xs font-bold text-foreground">Notifications</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button type="button" onClick={markAllNotifRead} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" title="Mark all read">
-                          <CheckCheck className="w-3.5 h-3.5" />
-                        </button>
-                        <button type="button" onClick={() => setNotifPanelOpen(false)} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                    <div className="overflow-y-auto max-h-[55vh] divide-y divide-border">
-                      {notifLoading ? (
-                        <div className="divide-y divide-border">
-                          {[1, 2, 3].map((i) => (
-                            <div key={i} className="flex items-start gap-3 px-4 py-3">
-                              <Skeleton className="w-7 h-7 rounded-lg shrink-0 mt-0.5" />
-                              <div className="flex-1 space-y-1.5 min-w-0">
-                                <Skeleton className="h-3 w-3/4 rounded-full" />
-                                <Skeleton className="h-2.5 w-full rounded-full" />
-                                <Skeleton className="h-2 w-1/3 rounded-full" />
-                              </div>
-                            </div>
-                          ))}
+              <AnimatePresence>
+                {notifPanelOpen && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="fixed inset-0 z-40"
+                      onClick={() => setNotifPanelOpen(false)}
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.94, y: -10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.94, y: -10 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-full mt-2 w-80 bg-card/95 backdrop-blur-2xl border border-border rounded-2xl shadow-2xl z-50 overflow-hidden"
+                    >
+                      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                        <div className="flex items-center gap-2">
+                          <Bell className="w-4 h-4 text-primary" />
+                          <span className="text-xs font-bold text-foreground">Notifications</span>
                         </div>
-                      ) : notifications.length === 0 ? (
-                        <div className="py-10 text-center text-xs text-muted-foreground">No notifications yet.</div>
-                      ) : (
-                        notifications.slice(0, 10).map((n) => (
-                          <div key={n._id} className={`flex items-start gap-3 px-4 py-3 transition-colors ${
-                            n.read ? 'opacity-70' : 'bg-primary/5 hover:bg-primary/10'
-                          }`}>
-                            <div className={`mt-0.5 p-1.5 rounded-lg shrink-0 ${
-                              n.read ? 'bg-secondary text-muted-foreground' : 'bg-primary/10 text-primary'
-                            }`}><Bell className="w-3 h-3" /></div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-foreground leading-tight">{n.title}</p>
-                              <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug line-clamp-2">{n.message}</p>
-                              <span className="text-[9px] text-muted-foreground/70 mt-1 block">
-                                <Clock className="w-2.5 h-2.5 inline mr-0.5" />
-                                {new Date(n.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                              </span>
-                            </div>
-                            {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-1.5" />}
+                        <div className="flex items-center gap-1">
+                          <button type="button" onClick={markAllNotifRead} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" title="Mark all read">
+                            <CheckCheck className="w-3.5 h-3.5" />
+                          </button>
+                          <button type="button" onClick={() => setNotifPanelOpen(false)} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="overflow-y-auto max-h-[55vh] divide-y divide-border">
+                        {notifLoading ? (
+                          <div className="divide-y divide-border">
+                            {[1, 2, 3].map((i) => (
+                              <div key={i} className="flex items-start gap-3 px-4 py-3">
+                                <Skeleton className="w-7 h-7 rounded-lg shrink-0 mt-0.5" />
+                                <div className="flex-1 space-y-1.5 min-w-0">
+                                  <Skeleton className="h-3 w-3/4 rounded-full" />
+                                  <Skeleton className="h-2.5 w-full rounded-full" />
+                                  <Skeleton className="h-2 w-1/3 rounded-full" />
+                                </div>
+                              </div>
+                            ))}
                           </div>
-                        ))
-                      )}
-                    </div>
-                    <div className="border-t border-border px-4 py-2.5">
-                      <Link to="/team-portal/dashboard/shared/notifications" onClick={() => setNotifPanelOpen(false)} className="flex items-center justify-center gap-1 text-xs text-primary hover:underline font-semibold">
-                        <span>View All Notifications</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  </div>
-                </>
-              )}
+                        ) : notifications.length === 0 ? (
+                          <div className="py-10 text-center text-xs text-muted-foreground">No notifications yet.</div>
+                        ) : (
+                          notifications.slice(0, 10).map((n) => (
+                            <div key={n._id} className={`flex items-start gap-3 px-4 py-3 transition-colors ${
+                              n.read ? 'opacity-70' : 'bg-primary/5 hover:bg-primary/10'
+                            }`}>
+                              <div className={`mt-0.5 p-1.5 rounded-lg shrink-0 ${
+                                n.read ? 'bg-secondary text-muted-foreground' : 'bg-primary/10 text-primary'
+                              }`}><Bell className="w-3 h-3" /></div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold text-foreground leading-tight">{n.title}</p>
+                                <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug line-clamp-2">{n.message}</p>
+                                <span className="text-[9px] text-muted-foreground/70 mt-1 block">
+                                  <Clock className="w-2.5 h-2.5 inline mr-0.5" />
+                                  {new Date(n.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                              </div>
+                              {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-1.5" />}
+                            </div>
+                          ))
+                        )}
+                      </div>
+                      <div className="border-t border-border px-4 py-2.5">
+                        <Link to="/dashboard/shared/notifications" onClick={() => setNotifPanelOpen(false)} className="flex items-center justify-center gap-1 text-xs text-primary hover:underline font-semibold">
+                          <span>View All Notifications</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
 
-        {/* 📜 SCROLLABLE PAGE CONTENT BODY */}
+        {/* 📜 SCROLLABLE PAGE CONTENT BODY WITH FLUID PAGE ENTRANCE */}
         <main className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-3 sm:px-6 md:px-8 max-w-7xl w-full mx-auto py-2.5 sm:py-4 md:py-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          {children}
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="w-full"
+          >
+            {children}
+          </motion.div>
         </main>
 
         {/* 📱 MOBILE BOTTOM NAV */}
@@ -563,13 +627,31 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             return (
-              <Link key={idx} to={item.path} className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-90 relative min-h-[44px] ${isActive ? roleStyles.activeTab : 'text-muted-foreground'}`}>
+              <Link
+                key={idx}
+                to={item.path}
+                className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 active:scale-90 relative min-h-[44px] ${isActive ? roleStyles.activeTab : 'text-muted-foreground'}`}
+              >
                 <div className="relative">
                   <Icon className="w-5 h-5 transition-transform" />
-                  {Boolean(item.badge) && item.badge > 0 && <span className="absolute -top-1 -right-2 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[9px] font-bold flex items-center justify-center">{item.badge}</span>}
+                  {Boolean(item.badge) && item.badge > 0 && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute -top-1 -right-2 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[9px] font-bold flex items-center justify-center"
+                    >
+                      {item.badge}
+                    </motion.span>
+                  )}
                 </div>
                 <span className="text-[10px] font-medium tracking-tight mt-0.5 truncate max-w-[62px]">{item.label.split(' ')[0]}</span>
-                {isActive && <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${roleStyles.tabIndicator}`} />}
+                {isActive && (
+                  <motion.span
+                    layoutId="mobileActiveTabIndicator"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    className={`w-1.5 h-1.5 rounded-full mt-0.5 ${roleStyles.tabIndicator}`}
+                  />
+                )}
               </Link>
             );
           })}
@@ -579,15 +661,28 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
       {/* ========================================================================= */}
       {/* 📱 MOBILE "MORE" DRAWER                                                   */}
       {/* ========================================================================= */}
-      {mobileMoreOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end animate-in fade-in duration-150">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setMobileMoreOpen(false)} />
-          <div className="relative z-50 w-full max-h-[88vh] overflow-y-auto bg-background/95 backdrop-blur-2xl border-t border-border rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom duration-200 ease-out">
+      <AnimatePresence>
+        {mobileMoreOpen && (
+          <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setMobileMoreOpen(false)}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 350 }}
+              className="relative z-50 w-full max-h-[88vh] overflow-y-auto bg-background/95 backdrop-blur-2xl border-t border-border rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl"
+            >
             <div className="w-12 h-1.5 bg-muted rounded-full mx-auto mb-4" />
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-border">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-2xl overflow-hidden border border-border shadow-inner">
-                  <img src={profilePicUrl} alt="" className="w-full h-full object-cover" />
+                  <img src={profilePicUrl} alt="/" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold">{currentUser?.name}</h3>
@@ -685,7 +780,7 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
                   </Link>
                 );
               })}
-              <Link to="/team-portal/dashboard/shared/profile" onClick={() => setMobileMoreOpen(false)} className="flex items-center justify-between p-3 rounded-xl text-xs font-medium transition-all active:scale-[0.98] min-h-[44px] bg-secondary border border-border hover:bg-accent">
+              <Link to="/dashboard/shared/profile" onClick={() => setMobileMoreOpen(false)} className="flex items-center justify-between p-3 rounded-xl text-xs font-medium transition-all active:scale-[0.98] min-h-[44px] bg-secondary border border-border hover:bg-accent">
                  <div className="flex items-center gap-3"><UserIcon className="w-4 h-4 text-muted-foreground" /><span>Profile Settings</span></div>
                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
               </Link>
@@ -693,9 +788,10 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
             <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 text-xs font-semibold active:scale-[0.98] min-h-[44px]">
               <LogOut className="w-4 h-4" /> <span>Sign Out</span>
             </button>
-          </div>
+          </motion.div>
         </div>
       )}
-    </div>
-  );
+    </AnimatePresence>
+  </div>
+);
 };

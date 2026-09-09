@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckSquare, Plus, Users, Calendar, Clock, Link as LinkIcon, Download, CheckCircle2, XCircle, X } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import api, { getServerUrl } from '../../services/api';
@@ -10,10 +11,10 @@ export const AdminTasks = () => {
 
   // Create Task Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState('/');
+  const [description, setDescription] = useState('/');
   const [assignedTo, setAssignedTo] = useState([]);
-  const [dueDate, setDueDate] = useState('');
+  const [dueDate, setDueDate] = useState('/');
   const [creating, setCreating] = useState(false);
 
   // Review Submission Modal State
@@ -56,10 +57,10 @@ export const AdminTasks = () => {
       });
       if (res.data?.success) {
         setShowCreateModal(false);
-        setTitle('');
-        setDescription('');
+        setTitle('/');
+        setDescription('/');
         setAssignedTo([]);
-        setDueDate('');
+        setDueDate('/');
         await fetchData();
       }
     } catch (err) {
@@ -183,9 +184,9 @@ export const AdminTasks = () => {
         )}
 
         {/* Create Task Modal */}
-        {showCreateModal && (
+        {showCreateModal && typeof document !== 'undefined' && createPortal(
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto my-auto">
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
@@ -281,13 +282,14 @@ export const AdminTasks = () => {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* Review Submission Modal */}
-        {selectedTask && (
+        {selectedTask && typeof document !== 'undefined' && createPortal(
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative">
+            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto my-auto">
               <button
                 onClick={() => setSelectedTask(null)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
@@ -329,9 +331,9 @@ export const AdminTasks = () => {
                     <a
                       href={`${serverUrl}${selectedTask.submission.file}`}
                       target="_blank"
-                      download
                       rel="noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent text-foreground font-semibold flex items-center gap-1.5 border border-border"
+                      download
+                      className="px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent border border-border text-foreground font-semibold flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>
@@ -341,13 +343,13 @@ export const AdminTasks = () => {
 
                 {/* Submission Notes */}
                 {selectedTask.submission?.notes && (
-                  <div>
+                  <div className="p-3 rounded-xl bg-background border border-border">
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
-                      Member Notes:
+                      Notes / Summary:
                     </span>
-                    <div className="p-3 rounded-xl bg-background border border-border text-foreground leading-relaxed whitespace-pre-wrap">
+                    <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap font-sans">
                       {selectedTask.submission.notes}
-                    </div>
+                    </p>
                   </div>
                 )}
 
@@ -373,7 +375,8 @@ export const AdminTasks = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </PortalDashboardLayout>

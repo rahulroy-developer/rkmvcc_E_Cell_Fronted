@@ -19,7 +19,7 @@ This document outlines the strict coding standards, security constraints, archit
 ### Folder Boundaries
 - **Frontend Core (`src/team-portal/`):** Houses all components, layouts, context providers, and pages for the private Team Portal.
 - **Backend Core (`server/`):** Houses the Express REST API, Mongoose schemas, controllers, middlewares, scheduled cron tasks, and local file storage.
-- **Root Files:** Only repository-level configurations (`package.json`, `vite.config.js`, `tailwind.config.js`, `README.md`, `pass word.md`).
+- **Root Files:** Only repository-level configurations (`package.json`, `vite.config.js`, `tailwind.config.js`, `README.md`, `passwords.md`).
 
 ### Service Layer Abstraction
 - **Frontend HTTP Requests:** React components must never use raw `fetch()` or `axios()` calls with hardcoded URLs. All network calls must pass through the abstracted API client in `src/team-portal/services/api.js`.

@@ -19,21 +19,43 @@ export const signup = async (req, res) => {
     const profilePic = req.file ? '/uploads/' + req.file.filename : '';
     const profileComplete = Boolean(profilePic);
 
-    // TODO (Cloud Backup): Implement async upload of `req.file.path` to Cloudinary or AWS S3 here
-    // e.g., cloudStorage.upload(req.file.path).catch(console.error);
+    // Build social handles from registration inputs
+    const socialHandles = [];
+    if (linkedin && linkedin.trim()) {
+      const cleanLinkedin = linkedin.trim().startsWith('http') ? linkedin.trim() : `https://${linkedin.trim()}`;
+      socialHandles.push({
+        platform: 'linkedin',
+        url: cleanLinkedin,
+        isHidden: false
+      });
+    }
+    if (instagram && instagram.trim()) {
+      const rawIg = instagram.trim().replace(/^@/, '');
+      const cleanIg = rawIg.startsWith('http') ? rawIg : `https://instagram.com/${rawIg}`;
+      socialHandles.push({
+        platform: 'instagram',
+        url: cleanIg,
+        isHidden: false
+      });
+    }
 
     const newUser = await User.create({
       name: name.trim(),
       email: email.toLowerCase().trim(),
       passwordHash,
       mobile: mobile.trim(),
-      linkedin: linkedin.trim(),
-      instagram: instagram.trim(),
+      linkedin: linkedin ? linkedin.trim() : '',
+      instagram: instagram ? instagram.trim() : '',
+      socialHandles,
       whyJoinUs: whyJoinUs.trim(),
       role: 'member',
       status: 'pending_verification',
       profilePic,
-      profileComplete
+      profileComplete,
+      streak: {
+        count: 1,
+        lastActiveDate: new Date()
+      }
     });
 
     await logAudit({
@@ -55,7 +77,9 @@ export const signup = async (req, res) => {
         name: newUser.name,
         email: newUser.email,
         status: newUser.status,
-        profileComplete: newUser.profileComplete
+        profileComplete: newUser.profileComplete,
+        socialHandles: newUser.socialHandles,
+        streak: newUser.streak
       }
     });
   } catch (err) {
@@ -92,6 +116,31 @@ export const loginMember = async (req, res) => {
       });
     }
 
+    // Dynamic streak calculation for this member
+    const now = new Date();
+    let currentStreak = user.streak?.count || 1;
+    const lastActive = user.streak?.lastActiveDate ? new Date(user.streak.lastActiveDate) : null;
+
+    if (lastActive) {
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const lastDay = Math.floor(lastActive.getTime() / msPerDay);
+      const currentDay = Math.floor(now.getTime() / msPerDay);
+      const diffDays = currentDay - lastDay;
+
+      if (diffDays === 1) {
+        currentStreak += 1;
+        user.streak = { count: currentStreak, lastActiveDate: now };
+        await user.save();
+      } else if (diffDays > 1) {
+        currentStreak = 1;
+        user.streak = { count: currentStreak, lastActiveDate: now };
+        await user.save();
+      }
+    } else {
+      user.streak = { count: 1, lastActiveDate: now };
+      await user.save();
+    }
+
     // Sign with Member-specific secret
     const token = jwt.sign(
       { id: user._id, role: 'member', email: user.email, ecellId: user.ecellId },
@@ -120,7 +169,11 @@ export const loginMember = async (req, res) => {
         status: user.status,
         ecellId: user.ecellId,
         profilePic: user.profilePic,
-        profileComplete: user.profileComplete
+        profileComplete: user.profileComplete,
+        socialHandles: user.socialHandles || [],
+        linkedin: user.linkedin || '',
+        instagram: user.instagram || '',
+        streak: user.streak || { count: 1, lastActiveDate: now }
       }
     });
   } catch (err) {
@@ -165,6 +218,20 @@ export const loginAdmin = async (req, res) => {
       req
     });
 
+    // Auto-heal socialHandles if needed
+    if (!user.socialHandles || user.socialHandles.length === 0) {
+      const handles = [];
+      if (user.linkedin) handles.push({ platform: 'linkedin', url: user.linkedin, isHidden: false });
+      if (user.instagram) {
+        const rawIg = user.instagram.replace(/^@/, '');
+        handles.push({ platform: 'instagram', url: rawIg.startsWith('http') ? rawIg : `https://instagram.com/${rawIg}`, isHidden: false });
+      }
+      if (handles.length > 0) {
+        user.socialHandles = handles;
+        await user.save();
+      }
+    }
+
     return res.status(200).json({
       success: true,
       token,
@@ -175,7 +242,12 @@ export const loginAdmin = async (req, res) => {
         role: user.role,
         status: user.status,
         ecellId: user.ecellId,
-        profilePic: user.profilePic
+        mobile: user.mobile || '',
+        linkedin: user.linkedin || '',
+        instagram: user.instagram || '',
+        socialHandles: user.socialHandles || [],
+        profilePic: user.profilePic,
+        profileComplete: user.profileComplete
       }
     });
   } catch (err) {
@@ -201,6 +273,19 @@ export const loginSuperAdmin = async (req, res) => {
 
     if (user.status === 'deactivated' || user.status === 'deleted') {
       return res.status(403).json({ success: false, message: 'Super admin account is inactive.' });
+    }
+
+    // Auto-heal socialHandles and mobile if needed
+    if (!user.socialHandles || user.socialHandles.length === 0) {
+      const handles = [];
+      const linkedinUrl = user.linkedin || 'https://linkedin.com/in/ecell-rkmvcc';
+      const instagramUrl = user.instagram ? (user.instagram.startsWith('http') ? user.instagram : `https://instagram.com/${user.instagram.replace(/^@/, '')}`) : 'https://instagram.com/ecell_rkmvcc';
+      
+      handles.push({ platform: 'linkedin', url: linkedinUrl, isHidden: false });
+      handles.push({ platform: 'instagram', url: instagramUrl, isHidden: false });
+      user.socialHandles = handles;
+      if (!user.mobile) user.mobile = '+91 9876543210';
+      await user.save();
     }
 
     // Sign with SuperAdmin-specific secret
@@ -230,7 +315,12 @@ export const loginSuperAdmin = async (req, res) => {
         role: user.role,
         status: user.status,
         ecellId: user.ecellId,
-        profilePic: user.profilePic
+        mobile: user.mobile || '+91 9876543210',
+        linkedin: user.linkedin || 'https://linkedin.com/in/ecell-rkmvcc',
+        instagram: user.instagram || '@ecell_rkmvcc',
+        socialHandles: user.socialHandles || [],
+        profilePic: user.profilePic,
+        profileComplete: user.profileComplete
       }
     });
   } catch (err) {

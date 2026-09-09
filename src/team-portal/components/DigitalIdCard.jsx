@@ -24,6 +24,35 @@ const getPlatformLabel = (id) => {
   return plat ? plat.label : 'LINK';
 };
 
+const formatSocialDisplay = (platform, url) => {
+  if (!url) return '/';
+  try {
+    let clean = url.trim();
+    if (platform === 'instagram') {
+      clean = clean.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '/').replace(/\/$/, '/');
+      return clean.startsWith('@') ? clean : `@${clean}`;
+    }
+    if (platform === 'linkedin') {
+      clean = clean.replace(/^https?:\/\/(www\.)?linkedin\.com\//i, '/').replace(/\/$/, '/');
+      return clean;
+    }
+    if (platform === 'github') {
+      clean = clean.replace(/^https?:\/\/(www\.)?github\.com\//i, '/').replace(/\/$/, '/');
+      return clean.startsWith('@') ? clean : `@${clean}`;
+    }
+    if (platform === 'twitter') {
+      clean = clean.replace(/^https?:\/\/(www\.)?(twitter|x)\.com\//i, '/').replace(/\/$/, '/');
+      return clean.startsWith('@') ? clean : `@${clean}`;
+    }
+    if (platform === 'website') {
+      return clean.replace(/^https?:\/\/(www\.)?/i, '/').replace(/\/$/, '/');
+    }
+    return clean.replace(/^https?:\/\/(www\.)?/i, '/').replace(/\/$/, '/');
+  } catch {
+    return url;
+  }
+};
+
 const usePortalTheme = () => {
   let contextTheme = null;
   try {
@@ -64,14 +93,12 @@ const CardLogoWatermark = ({ isDark, isNegative }) => {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden select-none">
       <img
-        src="/logo.jpg"
-        alt=""
-        className="w-64 h-64 sm:w-80 sm:h-80 object-contain rounded-full select-none"
+        src="/Logo-removebg-preview.png"
+        alt="Watermark"
+        className="w-64 h-64 sm:w-80 sm:h-80 object-contain select-none"
         style={{
-          opacity: isDarkSurface ? 0.08 : 0.06,
-          filter: isDarkSurface ? 'invert(1) grayscale(100%) contrast(1.3)' : 'grayscale(100%) contrast(1.2)',
-          transform: 'scale(1.25)',
-          mixBlendMode: isDarkSurface ? 'screen' : 'multiply'
+          opacity: isDarkSurface ? 0.12 : 0.09,
+          transform: 'scale(1.2)',
         }}
       />
     </div>
@@ -178,7 +205,9 @@ const FrontCardContent = ({
                 <div key={idx} className="flex items-center gap-2 sm:gap-2.5">
                   <Icon className={rowIconClass} />
                   <span className={rowLabelClass}>{label}</span>
-                  <span className={`${rowValueClass} font-mono truncate max-w-[140px] sm:max-w-[160px]`}>{handle.url}</span>
+                  <span className={`${rowValueClass} font-mono truncate max-w-[140px] sm:max-w-[160px]`}>
+                    {formatSocialDisplay(handle.platform, handle.url)}
+                  </span>
                 </div>
               );
             })}
@@ -246,10 +275,10 @@ export const DigitalIdCard = ({ cardData, hideActions = false }) => {
   const printRef = useRef(null);
 
   const handlePrint = () => {
-    const printWindow = window.open('', '_blank', 'width=850,height=680');
+    const printWindow = window.open('/', '_blank', 'width=850,height=680');
     if (!printWindow) return;
     
-    const cardHtml = printRef.current?.innerHTML || '';
+    const cardHtml = printRef.current?.innerHTML || '/';
     
     printWindow.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>E-Cell ID Card</title>
       <style>
@@ -281,7 +310,22 @@ export const DigitalIdCard = ({ cardData, hideActions = false }) => {
   const isMono = theme === 'monochrome';
   const isLight = theme === 'light';
   
-  const visibleSocials = (front.socialHandles || []).filter(h => !h.isHidden).slice(0, 3);
+  let socialsList = (front.socialHandles || []).filter(h => !h.isHidden);
+  if (socialsList.length === 0) {
+    if (front.linkedin) {
+      socialsList.push({
+        platform: 'linkedin',
+        url: front.linkedin
+      });
+    }
+    if (front.instagram) {
+      socialsList.push({
+        platform: 'instagram',
+        url: front.instagram
+      });
+    }
+  }
+  const visibleSocials = socialsList.slice(0, 3);
   const serverUrl = getServerUrl();
   const photoUrl = front.pic?.startsWith('http') ? front.pic
     : front.pic?.startsWith('/uploads') ? `${serverUrl}${front.pic}`

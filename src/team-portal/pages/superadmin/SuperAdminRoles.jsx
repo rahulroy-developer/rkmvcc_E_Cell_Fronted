@@ -6,8 +6,8 @@ import api from '../../services/api';
 export const SuperAdminRoles = () => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const [search, setSearch] = useState('/');
+  const [feedback, setFeedback] = useState('/');
   const [updatingId, setUpdatingId] = useState(null);
 
   const fetchMembers = async () => {
@@ -29,7 +29,7 @@ export const SuperAdminRoles = () => {
 
   const handleRoleChange = async (userId, newRole) => {
     setUpdatingId(userId);
-    setFeedback('');
+    setFeedback('/');
     try {
       const res = await api.post(`/superadmin/members/${userId}/role`, { role: newRole });
       if (res.data?.success) {

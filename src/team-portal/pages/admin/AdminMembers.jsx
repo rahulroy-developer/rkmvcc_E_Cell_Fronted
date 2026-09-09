@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { Users, Search, UserCheck, ShieldAlert, AlertCircle, CheckCircle2, X, ExternalLink, Shield } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
+import { usePortalAuth } from '../../context/PortalAuthContext';
 import api, { getServerUrl } from '../../services/api';
 
 export const AdminMembers = () => {
+  const { superAdminUser } = usePortalAuth();
+  const isSuperAdmin = Boolean(superAdminUser);
   const [searchParams, setSearchParams] = useSearchParams();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState('/');
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -16,14 +20,14 @@ export const AdminMembers = () => {
   // Review Application Modal State
   const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [verifying, setVerifying] = useState(false);
-  const [verifyMessage, setVerifyMessage] = useState('');
+  const [verifyMessage, setVerifyMessage] = useState('/');
 
   // Request Member Action Modal State (Deactivate / Reactivate / Delete)
   const [actionModalUser, setActionModalUser] = useState(null);
   const [actionType, setActionType] = useState('deactivate_member');
-  const [actionReason, setActionReason] = useState('');
+  const [actionReason, setActionReason] = useState('/');
   const [actionSubmitting, setActionSubmitting] = useState(false);
-  const [actionFeedback, setActionFeedback] = useState('');
+  const [actionFeedback, setActionFeedback] = useState('/');
 
   const fetchMembers = async () => {
     setLoading(true);
@@ -56,7 +60,7 @@ export const AdminMembers = () => {
   // Verify Member Handler
   const handleVerifyMember = async (userId) => {
     setVerifying(true);
-    setVerifyMessage('');
+    setVerifyMessage('/');
     try {
       const res = await api.post(`/admin/verify-member/${userId}`);
       if (res.data?.success) {
@@ -64,7 +68,7 @@ export const AdminMembers = () => {
         await fetchMembers();
         setTimeout(() => {
           setSelectedApplicant(null);
-          setVerifyMessage('');
+          setVerifyMessage('/');
         }, 1500);
       }
     } catch (err) {
@@ -78,7 +82,7 @@ export const AdminMembers = () => {
   const handleInitiateAction = async (e) => {
     e.preventDefault();
     setActionSubmitting(true);
-    setActionFeedback('');
+    setActionFeedback('/');
 
     try {
       const res = await api.post('/admin/request-action', {
@@ -88,12 +92,16 @@ export const AdminMembers = () => {
       });
 
       if (res.data?.success) {
-        setActionFeedback('3-Admin Approval Request created! Action logged for consensus voting.');
+        if (res.data.executed) {
+          setActionFeedback(res.data.message || 'Action executed immediately via Super Admin authority!');
+        } else {
+          setActionFeedback('3-Admin Approval Request created! Action logged for consensus voting.');
+        }
         await fetchMembers();
         setTimeout(() => {
           setActionModalUser(null);
-          setActionFeedback('');
-          setActionReason('');
+          setActionFeedback('/');
+          setActionReason('/');
         }, 1500);
       }
     } catch (err) {
@@ -106,7 +114,7 @@ export const AdminMembers = () => {
   const serverUrl = getServerUrl();
 
   return (
-    <PortalDashboardLayout role="admin">
+    <PortalDashboardLayout role={isSuperAdmin ? 'superadmin' : 'admin'}>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -248,9 +256,9 @@ export const AdminMembers = () => {
         )}
 
         {/* Review Applicant Modal */}
-        {selectedApplicant && (
+        {selectedApplicant && typeof document !== 'undefined' && createPortal(
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto my-auto">
               <button
                 onClick={() => setSelectedApplicant(null)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
@@ -331,13 +339,14 @@ export const AdminMembers = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* Member Action Request Modal (3-Admin Consensus) */}
-        {actionModalUser && (
+        {actionModalUser && typeof document !== 'undefined' && createPortal(
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6 shadow-2xl relative">
+            <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto my-auto">
               <button
                 onClick={() => setActionModalUser(null)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
@@ -345,13 +354,16 @@ export const AdminMembers = () => {
                 <X className="w-5 h-5" />
               </button>
 
-              <h2 className="text-base font-bold text-foreground mb-1">Request Member Action</h2>
+              <h2 className="text-base font-bold text-foreground mb-1 flex items-center gap-2">
+                {isSuperAdmin ? <ShieldAlert className="w-4 h-4 text-amber-500" /> : <Shield className="w-4 h-4 text-blue-500" />}
+                <span>{isSuperAdmin ? 'Super Admin Direct Action' : 'Request Member Action'}</span>
+              </h2>
               <p className="text-xs text-muted-foreground mb-4">
                 Target: <span className="text-foreground font-semibold">{actionModalUser.name}</span> ({actionModalUser.ecellId || actionModalUser.email})
               </p>
 
               {actionFeedback && (
-                <div className="mb-4 p-3 rounded-lg bg-blue-950/60 border border-blue-800 text-blue-300 text-xs flex items-center gap-2">
+                <div className="mb-4 p-3 rounded-lg bg-emerald-950/60 border border-emerald-800 text-emerald-300 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                   <span>{actionFeedback}</span>
                 </div>
@@ -365,9 +377,19 @@ export const AdminMembers = () => {
                     onChange={(e) => setActionType(e.target.value)}
                     className="w-full p-2.5 rounded-lg bg-background border border-border text-foreground text-xs focus:outline-none focus:border-primary"
                   >
-                    <option className="bg-background text-foreground" value="deactivate_member">Deactivate Member (Auto-deactivates, requires 3 approvals to confirm)</option>
-                    <option className="bg-background text-foreground" value="reactivate_member">Reactivate Deactivated Member (Requires 3 approvals)</option>
-                    <option className="bg-background text-foreground" value="delete_member">Permanent Removal / Soft Delete (Requires 3 approvals)</option>
+                    {isSuperAdmin ? (
+                      <>
+                        <option className="bg-background text-foreground" value="deactivate_member">Deactivate Member (Immediate Execution)</option>
+                        <option className="bg-background text-foreground" value="reactivate_member">Reactivate Member (Immediate Execution)</option>
+                        <option className="bg-background text-foreground" value="delete_member">Permanent Removal / Soft Delete (Immediate Execution)</option>
+                      </>
+                    ) : (
+                      <>
+                        <option className="bg-background text-foreground" value="deactivate_member">Deactivate Member (Auto-deactivates, requires 3 approvals to confirm)</option>
+                        <option className="bg-background text-foreground" value="reactivate_member">Reactivate Deactivated Member (Requires 3 approvals)</option>
+                        <option className="bg-background text-foreground" value="delete_member">Permanent Removal / Soft Delete (Requires 3 approvals)</option>
+                      </>
+                    )}
                   </select>
                 </div>
 
@@ -378,14 +400,26 @@ export const AdminMembers = () => {
                     rows={3}
                     value={actionReason}
                     onChange={(e) => setActionReason(e.target.value)}
-                    placeholder="Provide official rationale for fellow admins to evaluate during consensus voting..."
+                    placeholder={isSuperAdmin ? "Provide official record rationale for this direct administrative action..." : "Provide official rationale for fellow admins to evaluate during consensus voting..."}
                     className="w-full p-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground text-xs focus:outline-none focus:border-primary resize-none"
                   />
                 </div>
 
-                <div className="p-3 rounded-lg bg-purple-950/30 border border-purple-800/40 text-[11px] text-purple-300">
-                  Notice: In accordance with governance rules, 3 distinct Admin or Super Admin votes are mandatory before this action finalizes.
-                </div>
+                {isSuperAdmin ? (
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+                    <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">
+                      <strong>Super Admin Override:</strong> As Super Admin, your action executes directly on the system without requiring consensus approval.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-900 dark:text-purple-200 text-xs flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">
+                      <strong>Governance Notice:</strong> In accordance with governance rules, 3 distinct Admin or Super Admin approvals are mandatory before this action finalizes.
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
                   <button
@@ -398,14 +432,29 @@ export const AdminMembers = () => {
                   <button
                     type="submit"
                     disabled={actionSubmitting}
-                    className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-foreground text-xs font-semibold"
+                    className={`px-4 py-2 rounded-lg text-white text-xs font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 ${
+                      isSuperAdmin
+                        ? actionType === 'delete_member'
+                          ? 'bg-red-600 hover:bg-red-700'
+                          : 'bg-amber-600 hover:bg-amber-700'
+                        : 'bg-blue-600 hover:bg-blue-500'
+                    }`}
                   >
-                    {actionSubmitting ? 'Submitting...' : 'Submit for 3-Admin Approval'}
+                    {actionSubmitting
+                      ? 'Processing...'
+                      : isSuperAdmin
+                      ? actionType === 'delete_member'
+                        ? 'Delete Immediately (Super Admin)'
+                        : actionType === 'reactivate_member'
+                        ? 'Reactivate Immediately (Super Admin)'
+                        : 'Deactivate Immediately (Super Admin)'
+                      : 'Submit for 3-Admin Approval'}
                   </button>
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </PortalDashboardLayout>

@@ -69,6 +69,26 @@ const userSchema = new mongoose.Schema(
         }
       }
     ],
+    linkedin: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    instagram: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    streak: {
+      count: {
+        type: Number,
+        default: 1
+      },
+      lastActiveDate: {
+        type: Date,
+        default: Date.now
+      }
+    },
     whyJoinUs: {
       type: String,
       required: true

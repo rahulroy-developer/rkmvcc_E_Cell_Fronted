@@ -1,6 +1,47 @@
 import { User } from '../models/User.js';
 import bcrypt from 'bcryptjs';
 
+// Get Current User Profile (any authenticated role)
+export const getMyProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .populate('team', 'name description')
+      .select('-passwordHash');
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    // Auto-heal socialHandles if empty but legacy fields exist
+    if (!user.socialHandles || user.socialHandles.length === 0) {
+      const handles = [];
+      if (user.linkedin) {
+        handles.push({
+          platform: 'linkedin',
+          url: user.linkedin.startsWith('http') ? user.linkedin : `https://${user.linkedin}`,
+          isHidden: false
+        });
+      }
+      if (user.instagram) {
+        const rawIg = user.instagram.replace(/^@/, '');
+        handles.push({
+          platform: 'instagram',
+          url: rawIg.startsWith('http') ? rawIg : `https://instagram.com/${rawIg}`,
+          isHidden: false
+        });
+      }
+      if (handles.length > 0) {
+        user.socialHandles = handles;
+        await user.save();
+      }
+    }
+
+    return res.status(200).json({ success: true, user });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to fetch profile.', error: err.message });
+  }
+};
+
 // Update Profile & Theme Settings
 export const updateProfile = async (req, res) => {
   try {
@@ -98,6 +139,26 @@ export const getDigitalIdCard = async (req, res) => {
       }
     });
 
+    // Populate social handles from DB
+    let handles = user.socialHandles || [];
+    if (handles.length === 0) {
+      if (user.linkedin) {
+        handles.push({
+          platform: 'linkedin',
+          url: user.linkedin.startsWith('http') ? user.linkedin : `https://${user.linkedin}`,
+          isHidden: false
+        });
+      }
+      if (user.instagram) {
+        const rawIg = user.instagram.replace(/^@/, '');
+        handles.push({
+          platform: 'instagram',
+          url: rawIg.startsWith('http') ? rawIg : `https://instagram.com/${rawIg}`,
+          isHidden: false
+        });
+      }
+    }
+
     return res.status(200).json({
       success: true,
       card: {
@@ -109,7 +170,9 @@ export const getDigitalIdCard = async (req, res) => {
           contactNo: user.mobile,
           team: user.team ? user.team.name : 'Executive Core',
           role: user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Normal Member',
-          socialHandles: user.socialHandles,
+          socialHandles: handles,
+          instagram: user.instagram || (handles.find(h => h.platform === 'instagram')?.url) || '',
+          linkedin: user.linkedin || (handles.find(h => h.platform === 'linkedin')?.url) || '',
           website: 'rkmvcc.ac.in'
         },
         back: {

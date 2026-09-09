@@ -10,7 +10,7 @@ export const SharedIdCardPage = () => {
   const { activeUser, activeToken } = usePortalAuth();
   const [cardData, setCardData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('/');
 
   useEffect(() => {
     const fetchIdCard = async () => {

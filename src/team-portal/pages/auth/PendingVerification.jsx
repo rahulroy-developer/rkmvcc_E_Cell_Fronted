@@ -5,7 +5,7 @@ import { PortalAuthLayout } from '../../layouts/PortalAuthLayout';
 
 export const PendingVerification = () => {
   const location = useLocation();
-  const email = location.state?.email || '';
+  const email = location.state?.email || '/';
 
   return (
     <PortalAuthLayout
@@ -47,7 +47,7 @@ export const PendingVerification = () => {
 
         <div className="pt-2">
           <Link
-            to="/team-portal"
+            to="/"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary hover:bg-accent text-foreground text-xs font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />

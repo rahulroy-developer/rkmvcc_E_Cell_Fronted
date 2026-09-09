@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { CheckSquare, Video, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { usePortalAuth } from '../../context/PortalAuthContext';
@@ -11,12 +12,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import api from '../../services/api';
 
 export const MemberDashboard = () => {
-  const { memberUser } = usePortalAuth();
+  const { memberUser, refreshMemberProfile } = usePortalAuth();
   const [tasks, setTasks] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    refreshMemberProfile?.();
     const fetchData = async () => {
       try {
         const [tasksRes, meetsRes] = await Promise.all([
@@ -85,7 +87,12 @@ export const MemberDashboard = () => {
       ) : (
         <div className="space-y-2.5 sm:space-y-4">
           {/* Welcome Card — Native Compact Mobile App Hero Widget */}
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/80 via-card/90 to-card p-3 sm:p-5 shadow-sm backdrop-blur-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/80 via-card/90 to-card p-3 sm:p-5 shadow-sm backdrop-blur-xl"
+          >
             {/* Ambient lighting */}
             <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-primary/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-amber-500/5 blur-2xl" />
@@ -102,7 +109,7 @@ export const MemberDashboard = () => {
 
                 <StreakBadge
                   size="capsule"
-                  length={pendingTasks.length === 0 ? 5 : 1}
+                  length={Number(memberUser?.streak?.count ?? memberUser?.streak ?? 1)}
                   frequency="daily"
                   subtitle="Streak"
                   className="shrink-0"
@@ -119,55 +126,61 @@ export const MemberDashboard = () => {
                 </div>
 
                 <span className="text-[10px] sm:text-[10.5px] text-muted-foreground font-medium truncate">
-                  {pendingTasks.length > 0 ? `${pendingTasks.length} task${pendingTasks.length > 1 ? 's' : ''} in queue` : 'All tasks cleared'}
+                  {pendingTasks.length > 0 ? `${pendingTasks.length} task${pendingTasks.length > 1 ? 's' : '/'} in queue` : 'All tasks cleared'}
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Quick Metrics Widgets — Compact iOS Squircle Cards */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
-            <Link
-              to="/team-portal/dashboard/member/tasks"
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-amber-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
-            >
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/25 flex items-center justify-center shrink-0 shadow-sm">
-                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </div>
-              <div className="mt-1.5 sm:mt-2">
-                <div className="text-lg sm:text-3xl font-black text-foreground tracking-tight leading-none">{pendingTasks.length}</div>
-                <p className="text-[10.5px] sm:text-xs font-bold text-foreground mt-1 leading-tight truncate">Pending</p>
-                <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">To submit</p>
-              </div>
-            </Link>
+            <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.15 }}>
+              <Link
+                to="/dashboard/member/tasks"
+                className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-amber-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] h-full"
+              >
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/25 flex items-center justify-center shrink-0 shadow-sm">
+                  <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                </div>
+                <div className="mt-1.5 sm:mt-2">
+                  <div className="text-lg sm:text-3xl font-black text-foreground tracking-tight leading-none">{pendingTasks.length}</div>
+                  <p className="text-[10.5px] sm:text-xs font-bold text-foreground mt-1 leading-tight truncate">Pending</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">To submit</p>
+                </div>
+              </Link>
+            </motion.div>
 
-            <Link
-              to="/team-portal/dashboard/member/tasks"
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
-            >
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0 shadow-sm">
-                <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </div>
-              <div className="mt-1.5 sm:mt-2">
-                <div className="text-lg sm:text-3xl font-black text-foreground tracking-tight leading-none">{approvedTasks.length}</div>
-                <p className="text-[10.5px] sm:text-xs font-bold text-foreground mt-1 leading-tight truncate">Completed</p>
-                <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">Verified</p>
-              </div>
-            </Link>
+            <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.15 }}>
+              <Link
+                to="/dashboard/member/tasks"
+                className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] h-full"
+              >
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0 shadow-sm">
+                  <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                </div>
+                <div className="mt-1.5 sm:mt-2">
+                  <div className="text-lg sm:text-3xl font-black text-foreground tracking-tight leading-none">{approvedTasks.length}</div>
+                  <p className="text-[10.5px] sm:text-xs font-bold text-foreground mt-1 leading-tight truncate">Completed</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">Verified</p>
+                </div>
+              </Link>
+            </motion.div>
 
-            <Link
-              to="/team-portal/dashboard/member/meetings"
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-blue-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
-            >
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center justify-center shrink-0 shadow-sm">
-                <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </div>
-              <div className="mt-1.5 sm:mt-2">
-                <div className="text-lg sm:text-3xl font-black text-foreground tracking-tight leading-none">{meetings.length}</div>
-                <p className="text-[10.5px] sm:text-xs font-bold text-foreground mt-1 leading-tight truncate">Meetings</p>
-                <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">Sessions</p>
-              </div>
-            </Link>
+            <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.15 }}>
+              <Link
+                to="/dashboard/member/meetings"
+                className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-blue-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] h-full"
+              >
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center justify-center shrink-0 shadow-sm">
+                  <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                </div>
+                <div className="mt-1.5 sm:mt-2">
+                  <div className="text-lg sm:text-3xl font-black text-foreground tracking-tight leading-none">{meetings.length}</div>
+                  <p className="text-[10.5px] sm:text-xs font-bold text-foreground mt-1 leading-tight truncate">Meetings</p>
+                  <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">Sessions</p>
+                </div>
+              </Link>
+            </motion.div>
           </div>
 
           {/* Recent Deliverables / Action Items */}
@@ -180,7 +193,7 @@ export const MemberDashboard = () => {
                 <h2 className="text-xs sm:text-sm font-bold text-foreground leading-tight">Assigned Deliverables</h2>
               </div>
               <Link
-                to="/team-portal/dashboard/member/tasks"
+                to="/dashboard/member/tasks"
                 className="text-xs text-primary hover:underline font-semibold inline-flex items-center gap-1 active:scale-95 transition-transform"
               >
                 <span>View all</span>
@@ -200,7 +213,7 @@ export const MemberDashboard = () => {
                   return (
                     <Link
                       key={task._id}
-                      to="/team-portal/dashboard/member/tasks"
+                      to="/dashboard/member/tasks"
                       className="group p-2.5 rounded-xl bg-secondary/50 hover:bg-secondary/80 border border-border/60 hover:border-border transition-all flex items-center justify-between gap-2.5 active:scale-[0.98]"
                     >
                       <div className="min-w-0 flex-1">
@@ -232,7 +245,7 @@ export const MemberDashboard = () => {
               </div>
             )}
 
-            <Link to="/team-portal/dashboard/member/tasks" className="block w-full pt-0.5">
+            <Link to="/dashboard/member/tasks" className="block w-full pt-0.5">
               <button
                 type="button"
                 className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-secondary hover:bg-accent border border-border text-foreground text-xs font-semibold active:scale-[0.98] transition-all min-h-[36px] shadow-sm"

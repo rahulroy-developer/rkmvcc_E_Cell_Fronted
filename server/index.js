@@ -86,7 +86,11 @@ const seedInitialSuperAdmin = async () => {
         mobile: '+91 9876543210',
         linkedin: 'https://linkedin.com/in/ecell-rkmvcc',
         instagram: '@ecell_rkmvcc',
-        whyJoinUs: 'Founding administrator of RKMVCC E-Cell Portal',
+        socialHandles: [
+          { platform: 'linkedin', url: 'https://linkedin.com/in/ecell-rkmvcc', isHidden: false },
+          { platform: 'instagram', url: 'https://instagram.com/ecell_rkmvcc', isHidden: false }
+        ],
+        whyJoinUs: 'Founding administrator of ECell RKMVCC Portal',
         profileComplete: true
       });
       console.log('----------------------------------------------------');
@@ -94,6 +98,20 @@ const seedInitialSuperAdmin = async () => {
       console.log('       Email:    superadmin@ecell.org');
       console.log('       Password: SuperAdmin@2026');
       console.log('----------------------------------------------------');
+    } else {
+      // Auto-heal existing superadmin if socialHandles is missing
+      const existingSuperAdmin = await User.findOne({ role: 'superadmin' });
+      if (existingSuperAdmin && (!existingSuperAdmin.socialHandles || existingSuperAdmin.socialHandles.length === 0)) {
+        existingSuperAdmin.socialHandles = [
+          { platform: 'linkedin', url: existingSuperAdmin.linkedin || 'https://linkedin.com/in/ecell-rkmvcc', isHidden: false },
+          { platform: 'instagram', url: existingSuperAdmin.instagram ? (existingSuperAdmin.instagram.startsWith('http') ? existingSuperAdmin.instagram : `https://instagram.com/${existingSuperAdmin.instagram.replace(/^@/, '')}`) : 'https://instagram.com/ecell_rkmvcc', isHidden: false }
+        ];
+        if (!existingSuperAdmin.mobile) {
+          existingSuperAdmin.mobile = '+91 9876543210';
+        }
+        await existingSuperAdmin.save();
+        console.log('[Seed] Super Admin social handles backfilled successfully.');
+      }
     }
   } catch (err) {
     console.warn('[Seed Warning] Could not check/seed super admin:', err.message);

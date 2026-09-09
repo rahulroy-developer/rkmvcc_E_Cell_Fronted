@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Video, Plus, Calendar, Clock, ExternalLink, Users, X, CheckCircle2 } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import api from '../../services/api';
@@ -10,13 +11,13 @@ export const AdminMeetings = () => {
 
   // Schedule Modal State
   const [showModal, setShowModal] = useState(false);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [dateTime, setDateTime] = useState('');
+  const [title, setTitle] = useState('/');
+  const [description, setDescription] = useState('/');
+  const [dateTime, setDateTime] = useState('/');
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [attendees, setAttendees] = useState([]);
   const [scheduling, setScheduling] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState('/');
 
   const fetchData = async () => {
     try {
@@ -40,7 +41,7 @@ export const AdminMeetings = () => {
   const handleScheduleMeeting = async (e) => {
     e.preventDefault();
     setScheduling(true);
-    setFeedback('');
+    setFeedback('/');
 
     try {
       const res = await api.post('/admin/meetings', {
@@ -53,14 +54,14 @@ export const AdminMeetings = () => {
 
       if (res.data?.success) {
         setFeedback('Meeting scheduled! Google Meet link generated and dispatched to attendees.');
-        setTitle('');
-        setDescription('');
-        setDateTime('');
+        setTitle('/');
+        setDescription('/');
+        setDateTime('/');
         setAttendees([]);
         await fetchData();
         setTimeout(() => {
           setShowModal(false);
-          setFeedback('');
+          setFeedback('/');
         }, 1500);
       }
     } catch (err) {
@@ -144,9 +145,9 @@ export const AdminMeetings = () => {
         )}
 
         {/* Schedule Meeting Modal */}
-        {showModal && (
+        {showModal && typeof document !== 'undefined' && createPortal(
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto my-auto">
               <button
                 onClick={() => setShowModal(false)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
@@ -201,24 +202,21 @@ export const AdminMeetings = () => {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-foreground mb-1">Duration (Minutes)</label>
-                    <select
+                    <label className="block font-semibold text-foreground mb-1">Duration (minutes)</label>
+                    <input
+                      type="number"
+                      min="15"
+                      step="15"
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(e.target.value)}
                       className="w-full p-2.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="30">30 Minutes</option>
-                      <option value="45">45 Minutes</option>
-                      <option value="60">1 Hour</option>
-                      <option value="90">1.5 Hours</option>
-                      <option value="120">2 Hours</option>
-                    </select>
+                    />
                   </div>
                 </div>
 
                 <div>
                   <label className="block font-semibold text-foreground mb-1">
-                    Select Attendees ({attendees.length} selected - Leave empty to invite all)
+                    Attendees ({attendees.length} selected)
                   </label>
                   <div className="max-h-36 overflow-y-auto p-2 rounded-lg bg-background border border-border space-y-1">
                     {members.map((m) => {
@@ -266,7 +264,8 @@ export const AdminMeetings = () => {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </PortalDashboardLayout>

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { PortalAuthProvider } from './context/PortalAuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { portalPath } from './portalConfig';
 
 // Auth Pages
 import { PortalLanding } from './pages/auth/PortalLanding';
@@ -40,24 +41,23 @@ import { SharedIdCardPage } from './pages/shared/SharedIdCardPage';
 
 export default function TeamPortalApp() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={portalPath}>
       <PortalAuthProvider>
         <Routes>
-          {/* Public QR Code Verification Page */}
-          <Route path="/verify/:memberId" element={<PublicVerifyPage />} />
+
 
           {/* Portal Gateway & Auth Routes */}
-          <Route path="/team-portal" element={<PortalLanding />} />
-          <Route path="/team-portal/login/member" element={<MemberLogin />} />
-          <Route path="/team-portal/login/admin" element={<AdminLogin />} />
-          <Route path="/team-portal/login/superadmin" element={<SuperAdminLogin />} />
-          <Route path="/team-portal/signup" element={<MemberSignup />} />
-          <Route path="/team-portal/complete-profile" element={<CompleteProfile />} />
-          <Route path="/team-portal/pending-verification" element={<PendingVerification />} />
+          <Route path="/" element={<PortalLanding />} />
+          <Route path="/login/member" element={<MemberLogin />} />
+          <Route path="/login/admin" element={<AdminLogin />} />
+          <Route path="/login/superadmin" element={<SuperAdminLogin />} />
+          <Route path="/signup" element={<MemberSignup />} />
+          <Route path="/complete-profile" element={<CompleteProfile />} />
+          <Route path="/pending-verification" element={<PendingVerification />} />
 
           {/* Member Dashboard Routes */}
           <Route
-            path="/team-portal/dashboard/member"
+            path="/dashboard/member"
             element={
               <ProtectedRoute requiredRole="member">
                 <MemberDashboard />
@@ -65,7 +65,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/member/tasks"
+            path="/dashboard/member/tasks"
             element={
               <ProtectedRoute requiredRole="member">
                 <MemberTasks />
@@ -73,7 +73,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/member/id-card"
+            path="/dashboard/member/id-card"
             element={
               <ProtectedRoute requiredRole="member">
                 <MemberIdCardPage />
@@ -81,7 +81,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/member/meetings"
+            path="/dashboard/member/meetings"
             element={
               <ProtectedRoute requiredRole="member">
                 <MemberMeetings />
@@ -91,7 +91,7 @@ export default function TeamPortalApp() {
 
           {/* Admin Dashboard Routes */}
           <Route
-            path="/team-portal/dashboard/admin"
+            path="/dashboard/admin"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminDashboard />
@@ -99,7 +99,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/admin/members"
+            path="/dashboard/admin/members"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminMembers />
@@ -107,7 +107,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/admin/tasks"
+            path="/dashboard/admin/tasks"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminTasks />
@@ -115,7 +115,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/admin/approvals"
+            path="/dashboard/admin/approvals"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminApprovals />
@@ -123,7 +123,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/admin/notices"
+            path="/dashboard/admin/notices"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminNotices />
@@ -131,7 +131,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/admin/meetings"
+            path="/dashboard/admin/meetings"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminMeetings />
@@ -141,7 +141,7 @@ export default function TeamPortalApp() {
 
           {/* Super Admin Dashboard Routes */}
           <Route
-            path="/team-portal/dashboard/superadmin"
+            path="/dashboard/superadmin"
             element={
               <ProtectedRoute requiredRole="superadmin">
                 <SuperAdminDashboard />
@@ -149,7 +149,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/superadmin/roles"
+            path="/dashboard/superadmin/roles"
             element={
               <ProtectedRoute requiredRole="superadmin">
                 <SuperAdminRoles />
@@ -157,7 +157,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/superadmin/teams"
+            path="/dashboard/superadmin/teams"
             element={
               <ProtectedRoute requiredRole="superadmin">
                 <SuperAdminTeams />
@@ -165,7 +165,7 @@ export default function TeamPortalApp() {
             }
           />
           <Route
-            path="/team-portal/dashboard/superadmin/audit-logs"
+            path="/dashboard/superadmin/audit-logs"
             element={
               <ProtectedRoute requiredRole="superadmin">
                 <SuperAdminAuditLogs />
@@ -175,7 +175,7 @@ export default function TeamPortalApp() {
 
           {/* Shared Notifications Route */}
           <Route
-            path="/team-portal/dashboard/shared/notifications"
+            path="/dashboard/shared/notifications"
             element={
               <ProtectedRoute requiredRole="any">
                 <NotificationsPage />
@@ -185,7 +185,7 @@ export default function TeamPortalApp() {
           
           {/* Shared Profile Settings Route */}
           <Route
-            path="/team-portal/dashboard/shared/profile"
+            path="/dashboard/shared/profile"
             element={
               <ProtectedRoute requiredRole="any">
                 <ProfileSettings />
@@ -195,7 +195,7 @@ export default function TeamPortalApp() {
           
           {/* Shared ID Card Route */}
           <Route
-            path="/team-portal/dashboard/shared/id-card"
+            path="/dashboard/shared/id-card"
             element={
               <ProtectedRoute requiredRole="any">
                 <SharedIdCardPage />
@@ -204,7 +204,8 @@ export default function TeamPortalApp() {
           />
 
           {/* Fallback */}
-          <Route path="/team-portal/*" element={<Navigate to="/team-portal" replace />} />
+          <Route path="/*" element={<Navigate to="/" replace />} />
+          
         </Routes>
       </PortalAuthProvider>
     </BrowserRouter>
