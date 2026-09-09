@@ -67,7 +67,6 @@ export const MemberLogin = () => {
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="pl-9"
-              placeholder="member@ecell.org"
             />
           </div>
         </div>

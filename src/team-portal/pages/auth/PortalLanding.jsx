@@ -24,16 +24,6 @@ export const PortalLanding = () => {
       borderHover: 'hover:border-blue-500/40 hover:shadow-[0_0_25px_rgba(37,99,235,0.12)]',
       iconBox: 'bg-blue-500/10 text-blue-400 border-blue-500/25',
       icon: Shield
-    },
-    {
-      role: 'superadmin',
-      title: 'Super Admin Terminal',
-      tag: 'Executive Control',
-      desc: 'Team architecture governance, member role promotions, immutable audit trails, and 3-admin multi-sig approvals.',
-      link: '/team-portal/login/superadmin',
-      borderHover: 'hover:border-purple-500/40 hover:shadow-[0_0_25px_rgba(168,85,247,0.12)]',
-      iconBox: 'bg-purple-500/10 text-purple-400 border-purple-500/25',
-      icon: Lock
     }
   ];
 

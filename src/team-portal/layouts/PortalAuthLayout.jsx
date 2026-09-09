@@ -10,11 +10,16 @@ export const PortalAuthLayout = ({ children, title, subtitle, role = 'member', s
   }[role] || { label: 'Team Portal', color: 'bg-white/[0.06] text-foreground border-border' };
 
   return (
-    <div className="portal-root min-h-[100dvh] w-full flex flex-col justify-between selection:bg-primary/20 selection:text-foreground antialiased">
+    <div className="portal-root h-screen w-full flex flex-col justify-between selection:bg-primary/20 selection:text-foreground antialiased overflow-hidden">
       {/* Ambient glass light effects */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden select-none">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-blue-600/[0.07] rounded-full blur-[120px]" />
         <div className="absolute bottom-0 right-0 w-[450px] h-[300px] bg-indigo-600/[0.05] rounded-full blur-[100px]" />
+        
+        {/* Background Watermark Logo */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] dark:opacity-[0.02]">
+          <img src="/logo.jpg" alt="Watermark" className="w-[80vw] max-w-[600px] object-contain pointer-events-none grayscale" />
+        </div>
       </div>
 
       {/* Glass Top Header */}

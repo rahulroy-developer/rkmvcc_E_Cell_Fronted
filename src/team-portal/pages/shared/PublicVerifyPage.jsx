@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ShieldCheck, ShieldAlert, CheckCircle2, Award, Calendar, Sparkles } from 'lucide-react';
-import api from '../../services/api';
+import api, { getServerUrl } from '../../services/api';
 
 export const PublicVerifyPage = () => {
   const { memberId } = useParams();
@@ -25,7 +25,7 @@ export const PublicVerifyPage = () => {
     fetchVerification();
   }, [memberId]);
 
-  const serverUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+  const serverUrl = getServerUrl();
 
   return (
     <div className="min-h-screen bg-[#090d16] text-foreground flex flex-col items-center justify-between p-4 sm:p-6 selection:bg-blue-600/30 selection:text-foreground">

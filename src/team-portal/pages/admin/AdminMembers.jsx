@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Users, Search, UserCheck, ShieldAlert, AlertCircle, CheckCircle2, X, ExternalLink, Shield } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
-import api from '../../services/api';
+import api, { getServerUrl } from '../../services/api';
 
 export const AdminMembers = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,7 +103,7 @@ export const AdminMembers = () => {
     }
   };
 
-  const serverUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+  const serverUrl = getServerUrl();
 
   return (
     <PortalDashboardLayout role="admin">

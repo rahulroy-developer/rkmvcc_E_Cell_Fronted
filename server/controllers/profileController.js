@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 // Update Profile & Theme Settings
 export const updateProfile = async (req, res) => {
   try {
-    const { name, password, themePreference } = req.body;
+    const { name, password, themePreference, socialHandles } = req.body;
     const user = await User.findById(req.user._id);
 
     if (!user) {
@@ -19,14 +19,27 @@ export const updateProfile = async (req, res) => {
       user.themePreference = themePreference;
     }
 
+    if (socialHandles) {
+      try {
+        const parsedHandles = JSON.parse(socialHandles);
+        if (Array.isArray(parsedHandles)) {
+          user.socialHandles = parsedHandles;
+        }
+      } catch (e) {
+        console.error('Failed to parse socialHandles', e);
+      }
+    }
+
     if (password && password.length >= 6) {
       const salt = await bcrypt.genSalt(10);
       user.passwordHash = await bcrypt.hash(password, salt);
     }
 
     if (req.file) {
-      user.profilePic = req.file.path;
+      user.profilePic = '/uploads/' + req.file.filename;
       user.profileComplete = true;
+      // TODO (Cloud Backup): Implement async upload of `req.file.path` to Cloudinary or AWS S3 here
+      // e.g., cloudStorage.upload(req.file.path).catch(console.error);
     }
 
     await user.save();
@@ -39,7 +52,8 @@ export const updateProfile = async (req, res) => {
         name: user.name,
         email: user.email,
         themePreference: user.themePreference,
-        profilePic: user.profilePic
+        profilePic: user.profilePic,
+        socialHandles: user.socialHandles
       }
     });
   } catch (err) {
@@ -94,7 +108,9 @@ export const getDigitalIdCard = async (req, res) => {
           email: user.email,
           contactNo: user.mobile,
           team: user.team ? user.team.name : 'Executive Core',
-          role: user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Normal Member'
+          role: user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Normal Member',
+          socialHandles: user.socialHandles,
+          website: 'rkmvcc.ac.in'
         },
         back: {
           verificationUrl,
@@ -144,5 +160,15 @@ export const markAllNotificationsRead = async (req, res) => {
     return res.status(200).json({ success: true, message: 'All notifications marked as read.' });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Failed to update notifications.', error: err.message });
+  }
+};
+
+// Delete All Notifications
+export const deleteAllNotifications = async (req, res) => {
+  try {
+    await Notification.deleteMany({ user: req.user._id });
+    return res.status(200).json({ success: true, message: 'All notifications cleared.' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to clear notifications.', error: err.message });
   }
 };

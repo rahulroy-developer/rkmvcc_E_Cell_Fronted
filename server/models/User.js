@@ -52,16 +52,23 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
-    linkedin: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    instagram: {
-      type: String,
-      required: true,
-      trim: true
-    },
+    socialHandles: [
+      {
+        platform: {
+          type: String,
+          enum: ['github', 'linkedin', 'instagram', 'twitter', 'facebook', 'website', 'other'],
+          required: true
+        },
+        url: {
+          type: String,
+          required: true
+        },
+        isHidden: {
+          type: Boolean,
+          default: false
+        }
+      }
+    ],
     whyJoinUs: {
       type: String,
       required: true

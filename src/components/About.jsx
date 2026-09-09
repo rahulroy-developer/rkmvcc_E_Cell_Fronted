@@ -42,28 +42,28 @@ const About = () => {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="relative z-20 w-full min-h-screen flex items-center justify-end px-6 md:px-12 lg:px-20 pt-32 pb-12 pointer-events-none"
+      className="relative z-20 w-full min-h-screen flex items-center justify-center md:justify-end px-4 sm:px-8 md:px-12 lg:px-20 pt-20 sm:pt-24 md:pt-32 pb-16 pointer-events-none"
     >
-      <div className="w-full md:w-[500px] lg:w-[540px] pointer-events-auto">
+      <div className="w-full max-w-lg md:w-[500px] lg:w-[540px] pointer-events-auto">
 
         {/* Glassmorphic Bento Card */}
-        <div className="relative overflow-hidden bg-black/50 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.7)]">
+        <div className="relative overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.7)]">
 
           {/* Subtle Ambient Glow */}
           <div className="absolute -top-20 -right-20 w-48 h-48 bg-[#8ab4f8]/15 rounded-full blur-3xl pointer-events-none" />
 
           {/* Location Badge */}
-          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-4">
+          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-3 sm:mb-4">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8ab4f8] opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8ab4f8]" />
             </span>
             <MapPin className="w-3.5 h-3.5 text-[#8ab4f8]" />
-            <span className="text-[11px] font-semibold tracking-wider text-[#e2e8f0] uppercase">Khardaha, West Bengal</span>
+            <span className="text-[10px] sm:text-[11px] font-semibold tracking-wider text-[#e2e8f0] uppercase">Khardaha, West Bengal</span>
           </motion.div>
 
           {/* Heading */}
-          <motion.h2 variants={itemVariants} className="text-3xl md:text-4xl font-heading font-bold text-white tracking-tight leading-tight mb-3">
+          <motion.h2 variants={itemVariants} className="text-2xl sm:text-3xl md:text-4xl font-heading font-bold text-white tracking-tight leading-tight mb-2 sm:mb-3">
             Our Vision at <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#8ab4f8] to-[#e2e8f0]">RKMVCC</span>
           </motion.h2>
 

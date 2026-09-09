@@ -60,7 +60,6 @@ export const SuperAdminLogin = () => {
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="pl-9 focus-visible:ring-purple-500/50"
-              placeholder="superadmin@ecell.org"
             />
           </div>
         </div>

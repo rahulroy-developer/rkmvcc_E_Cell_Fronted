@@ -33,8 +33,20 @@ connectDB();
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' }
 }));
+// Dynamic CORS to permit local network devices (smartphones, tablets)
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Allow non-browser requests or any localhost / local network IP or dev mode
+    if (
+      !origin ||
+      /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(origin) ||
+      (process.env.CLIENT_URL && origin === process.env.CLIENT_URL) ||
+      process.env.NODE_ENV !== 'production'
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error('Blocked by CORS policy'));
+  },
   credentials: true
 }));
 app.use(morgan('dev'));
@@ -98,8 +110,8 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server
-app.listen(PORT, async () => {
-  console.log(`🚀 E-Cell Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+app.listen(PORT, '0.0.0.0', async () => {
+  console.log(`🚀 E-Cell Server running on port ${PORT} (0.0.0.0) in ${process.env.NODE_ENV || 'development'} mode`);
   await seedInitialSuperAdmin();
   initCronJobs();
 });

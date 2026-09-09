@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckSquare, Plus, Users, Calendar, Clock, Link as LinkIcon, Download, CheckCircle2, XCircle, X } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
-import api from '../../services/api';
+import api, { getServerUrl } from '../../services/api';
 
 export const AdminTasks = () => {
   const [tasks, setTasks] = useState([]);
@@ -84,7 +84,7 @@ export const AdminTasks = () => {
     }
   };
 
-  const serverUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+  const serverUrl = getServerUrl();
 
   return (
     <PortalDashboardLayout role="admin">
