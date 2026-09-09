@@ -7,7 +7,7 @@ export const PublicVerifyPage = () => {
   const { memberId } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('/');
 
   useEffect(() => {
     const fetchVerification = async () => {
@@ -123,7 +123,7 @@ export const PublicVerifyPage = () => {
 
       {/* Footer */}
       <footer className="relative z-10 py-4 text-center text-[10px] text-muted-foreground">
-        &copy; {new Date().getFullYear()} RKMVCC E-Cell Registry. All rights reserved.
+        &copy; {new Date().getFullYear()} ECell RKMVCC Registry. All rights reserved.
       </footer>
     </div>
   );

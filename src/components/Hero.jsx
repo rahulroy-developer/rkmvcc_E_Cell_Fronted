@@ -43,7 +43,7 @@ const Hero = ({ isZoomed }) => {
       >
         {/* Badge */}
         <motion.div variants={badgeVariants} className="mb-4 sm:mb-6 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-luminescent/50 bg-black/40 backdrop-blur-md shadow-[0_0_15px_rgba(226,232,240,0.2)]">
-          <span className="text-luminescent text-[11px] sm:text-xs md:text-sm font-medium uppercase tracking-wider">Welcome to RKMVCC E-Cell</span>
+          <span className="text-luminescent text-[11px] sm:text-xs md:text-sm font-medium uppercase tracking-wider">Welcome to ECell RKMVCC</span>
         </motion.div>
 
         {/* Headline */}

@@ -12,20 +12,20 @@ import api from '../../services/api';
 export const SuperAdminLogin = () => {
   const navigate = useNavigate();
   const { loginSuperAdmin } = usePortalAuth();
-  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [formData, setFormData] = useState({ email: '/', password: '/' });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('/');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError('/');
     setLoading(true);
 
     try {
       const res = await api.post('/auth/login/superadmin', formData);
       if (res.data?.success) {
         loginSuperAdmin(res.data.token, res.data.user);
-        navigate('/team-portal/dashboard/superadmin');
+        navigate('/dashboard/superadmin');
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Super Admin authentication failed. Insufficient clearance.');
@@ -99,7 +99,7 @@ export const SuperAdminLogin = () => {
           Tip: Default seeded root credentials are available in server logs during initial bootstrap.
         </p>
         <div className="text-center">
-          <Link to="/team-portal" className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/" className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
             ← Switch portal tier
           </Link>
         </div>

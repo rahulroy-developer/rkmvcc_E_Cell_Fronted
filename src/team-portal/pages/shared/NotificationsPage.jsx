@@ -6,7 +6,7 @@ import { usePortalAuth } from '../../context/PortalAuthContext';
 import api from '../../services/api';
 
 export const NotificationsPage = () => {
-  const { memberUser, adminUser, superAdminUser } = usePortalAuth();
+  const { memberUser, adminUser, superAdminUser, refreshMemberProfile } = usePortalAuth();
   const currentRole = superAdminUser ? 'superadmin' : adminUser ? 'admin' : 'member';
   const navigate = useNavigate();
 
@@ -135,7 +135,13 @@ export const NotificationsPage = () => {
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <Link to={n.link} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                      <Link
+                        to={n.link}
+                        onClick={() => {
+                          if (memberUser) refreshMemberProfile?.();
+                        }}
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                      >
                         <span>View Page</span>
                         <ExternalLink className="w-3 h-3" />
                       </Link>

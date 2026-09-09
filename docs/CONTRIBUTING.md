@@ -45,7 +45,7 @@ We welcome contributions to the **RKMVCC E-Cell Web Platform**. To ensure archit
 
 5. **Test Account Credentials:**
    Default test accounts for Super Admin, Admin, and Normal Member are documented in:
-   👉 **[Default Credentials Guide (`pass word.md`)](../pass%20word.md)**
+   👉 **[Default Credentials Guide (`passwords.md`)](../passwords.md)**
 
 ---
 

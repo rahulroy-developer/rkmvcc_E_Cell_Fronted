@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test:flow": "node test_flow.js"
+    "test:flow": "node test_flow.js",
+    "seed": "node scripts/resetAndSeed.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

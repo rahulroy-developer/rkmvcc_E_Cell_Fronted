@@ -38,23 +38,66 @@ const getCroppedImg = async (imageSrc, pixelCrop) => {
 
 export const ProfileSettings = () => {
   const navigate = useNavigate();
-  const { activeUser, activeToken, refreshMemberProfile, logout } = usePortalAuth();
+  const { activeUser, activeToken, refreshMemberProfile, updateActiveUser, logout } = usePortalAuth();
   
-  const [name, setName] = useState(activeUser?.name || '');
+  const [name, setName] = useState(activeUser?.name || '/');
   const [socialHandles, setSocialHandles] = useState(activeUser?.socialHandles || []);
+
+  // On mount, fetch live full profile from GET /profile (works for all roles: member, admin, superadmin)
+  React.useEffect(() => {
+    const fetchLiveProfile = async () => {
+      try {
+        const res = await api.get('/profile');
+        if (res.data?.success && res.data.user) {
+          updateActiveUser?.(res.data.user);
+          setName(res.data.user.name || '/');
+          let handles = res.data.user.socialHandles || [];
+          if (handles.length === 0) {
+            if (res.data.user.linkedin) {
+              handles.push({ platform: 'linkedin', url: res.data.user.linkedin, isHidden: false });
+            }
+            if (res.data.user.instagram) {
+              handles.push({ platform: 'instagram', url: res.data.user.instagram, isHidden: false });
+            }
+          }
+          setSocialHandles(handles);
+        }
+      } catch (err) {
+        console.warn('Failed to fetch full user profile:', err);
+      }
+    };
+    fetchLiveProfile();
+  }, []);
+
+  // Sync state whenever activeUser changes/loads
+  React.useEffect(() => {
+    if (activeUser) {
+      setName(activeUser.name || '/');
+      let handles = activeUser.socialHandles || [];
+      if (handles.length === 0) {
+        if (activeUser.linkedin) {
+          handles = [...handles, { platform: 'linkedin', url: activeUser.linkedin, isHidden: false }];
+        }
+        if (activeUser.instagram) {
+          handles = [...handles, { platform: 'instagram', url: activeUser.instagram, isHidden: false }];
+        }
+      }
+      setSocialHandles(handles);
+    }
+  }, [activeUser]);
   
-  const [password, setPassword] = useState('');
-  const [oldPassword, setOldPassword] = useState('');
+  const [password, setPassword] = useState('/');
+  const [oldPassword, setOldPassword] = useState('/');
   
   const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState('/');
 
   // Password Modal State
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
-  const [modalOldPassword, setModalOldPassword] = useState('');
-  const [modalNewPassword, setModalNewPassword] = useState('');
-  const [modalConfirmPassword, setModalConfirmPassword] = useState('');
-  const [passwordError, setPasswordError] = useState('');
+  const [modalOldPassword, setModalOldPassword] = useState('/');
+  const [modalNewPassword, setModalNewPassword] = useState('/');
+  const [modalConfirmPassword, setModalConfirmPassword] = useState('/');
+  const [passwordError, setPasswordError] = useState('/');
 
   // Image Cropping State
   const [imageSrc, setImageSrc] = useState(null);
@@ -66,7 +109,7 @@ export const ProfileSettings = () => {
   // Social Modal State
   const [socialModalOpen, setSocialModalOpen] = useState(false);
   const [editingSocialIndex, setEditingSocialIndex] = useState(null);
-  const [socialForm, setSocialForm] = useState({ platform: 'linkedin', url: '', isHidden: false });
+  const [socialForm, setSocialForm] = useState({ platform: 'linkedin', url: '/', isHidden: false });
 
   const PLATFORMS = [
     { id: 'github', label: 'GitHub', icon: FaGithub },
@@ -104,7 +147,7 @@ export const ProfileSettings = () => {
       setPasswordError('Password must be at least 6 characters.');
       return;
     }
-    setPasswordError('');
+    setPasswordError('/');
     setPassword(modalNewPassword);
     setOldPassword(modalOldPassword);
     setPasswordModalOpen(false);
@@ -114,7 +157,7 @@ export const ProfileSettings = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setFeedback('');
+    setFeedback('/');
 
     try {
       const formData = new FormData();
@@ -146,12 +189,15 @@ export const ProfileSettings = () => {
 
       if (res.data?.success) {
         setFeedback('Profile updated successfully!');
-        setPassword('');
-        setOldPassword('');
-        setModalOldPassword('');
-        setModalNewPassword('');
-        setModalConfirmPassword('');
+        setPassword('/');
+        setOldPassword('/');
+        setModalOldPassword('/');
+        setModalNewPassword('/');
+        setModalConfirmPassword('/');
         setImageSrc(null); // Clear cropper on success
+        if (res.data?.user) {
+          updateActiveUser?.(res.data.user);
+        }
         if (activeUser?.role === 'member') {
            await refreshMemberProfile();
         }
@@ -165,7 +211,7 @@ export const ProfileSettings = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/team-portal/login');
+    navigate('/login');
   };
 
   const handleSaveSocial = () => {
@@ -285,7 +331,7 @@ export const ProfileSettings = () => {
                       type="button" 
                       onClick={() => {
                         setEditingSocialIndex(null);
-                        setSocialForm({ platform: 'linkedin', url: '', isHidden: false });
+                        setSocialForm({ platform: 'linkedin', url: '/', isHidden: false });
                         setSocialModalOpen(true);
                       }}
                       className="text-[10px] flex items-center gap-1 text-primary hover:underline font-semibold"
@@ -389,7 +435,7 @@ export const ProfileSettings = () => {
                     placeholder="Enter current password" 
                   />
                   <div className="mt-1 text-right">
-                    <Link to="/team-portal/forgot-password" target="_blank" className="text-[10px] text-primary hover:underline font-semibold">
+                    <Link to="/forgot-password" target="_blank" className="text-[10px] text-primary hover:underline font-semibold">
                       Forgot password?
                     </Link>
                   </div>

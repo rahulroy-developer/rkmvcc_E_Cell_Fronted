@@ -468,7 +468,7 @@ E-Cell-Website/
 │   ├── roadmap.md                # Completed milestones and future phases
 │   └── CONTRIBUTING.md           # Developer workflow and PR checklist
 │
-├── pass word.md                  # Default credentials for Super Admin, Admin, and Member
+├── passwords.md                  # Default credentials for Super Admin, Admin, and Member
 ├── README.md                     # Project master documentation
 └── package.json                  # Frontend dependencies and Vite build scripts
 ```

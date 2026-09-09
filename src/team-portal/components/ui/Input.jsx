@@ -5,7 +5,7 @@ import React from 'react';
  * Uses semantic CSS variable tokens: bg-background, border-input, text-foreground
  */
 export const Input = React.forwardRef(
-  ({ className = '', type = 'text', ...props }, ref) => {
+  ({ className = '/', type = 'text', ...props }, ref) => {
     return (
       <input
         type={type}

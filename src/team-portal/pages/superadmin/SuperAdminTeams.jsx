@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { FolderKanban, Plus, Users, Shield, CheckCircle2, AlertCircle, X, ShieldAlert } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import api from '../../services/api';
@@ -10,12 +11,12 @@ export const SuperAdminTeams = () => {
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState('/');
+  const [description, setDescription] = useState('/');
   const [selectedAdmins, setSelectedAdmins] = useState([]);
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [creating, setCreating] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState('/');
 
   const fetchData = async () => {
     try {
@@ -49,7 +50,7 @@ export const SuperAdminTeams = () => {
     }
 
     setCreating(true);
-    setFeedback('');
+    setFeedback('/');
 
     try {
       const res = await api.post('/superadmin/teams', {
@@ -61,14 +62,14 @@ export const SuperAdminTeams = () => {
 
       if (res.data?.success) {
         setFeedback(`Team "${res.data.team.name}" created successfully with ${selectedAdmins.length} admin(s)!`);
-        setName('');
-        setDescription('');
+        setName('/');
+        setDescription('/');
         setSelectedAdmins([]);
         setSelectedMembers([]);
         await fetchData();
         setTimeout(() => {
           setShowModal(false);
-          setFeedback('');
+          setFeedback('/');
         }, 1500);
       }
     } catch (err) {
@@ -164,9 +165,9 @@ export const SuperAdminTeams = () => {
         )}
 
         {/* Create Team Modal */}
-        {showModal && (
+        {showModal && typeof document !== 'undefined' && createPortal(
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto my-auto">
               <button
                 onClick={() => setShowModal(false)}
                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
@@ -300,7 +301,8 @@ export const SuperAdminTeams = () => {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </PortalDashboardLayout>

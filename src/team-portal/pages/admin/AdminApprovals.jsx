@@ -12,7 +12,7 @@ export const AdminApprovals = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('pending'); // 'pending' or 'resolved'
   const [votingId, setVotingId] = useState(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('/');
 
   const fetchApprovals = async () => {
     try {
@@ -33,7 +33,7 @@ export const AdminApprovals = () => {
 
   const handleVote = async (requestId, vote) => {
     setVotingId(requestId);
-    setMessage('');
+    setMessage('/');
     try {
       const res = await api.post(`/admin/approvals/${requestId}/vote`, { vote });
       if (res.data?.success) {

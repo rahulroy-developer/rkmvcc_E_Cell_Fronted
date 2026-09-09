@@ -10,12 +10,12 @@ export const CompleteProfile = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { memberUser, refreshMemberProfile } = usePortalAuth();
-  const email = location.state?.email || memberUser?.email || '';
+  const email = location.state?.email || memberUser?.email || '/';
 
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('/');
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
@@ -33,7 +33,7 @@ export const CompleteProfile = () => {
     }
 
     setLoading(true);
-    setError('');
+    setError('/');
 
     try {
       const data = new FormData();
@@ -46,7 +46,7 @@ export const CompleteProfile = () => {
 
       if (res.data?.success) {
         await refreshMemberProfile();
-        navigate('/team-portal/pending-verification', { state: { email } });
+        navigate('/pending-verification', { state: { email } });
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to upload photo. Please try again.');

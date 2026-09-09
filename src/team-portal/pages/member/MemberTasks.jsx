@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckSquare, Upload, Link as LinkIcon, FileText, AlertCircle, CheckCircle2, Clock, X } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,12 +12,12 @@ export const MemberTasks = () => {
   const [selectedTask, setSelectedTask] = useState(null);
 
   // Modal Submission form state
-  const [submissionLink, setSubmissionLink] = useState('');
-  const [submissionNotes, setSubmissionNotes] = useState('');
+  const [submissionLink, setSubmissionLink] = useState('/');
+  const [submissionNotes, setSubmissionNotes] = useState('/');
   const [submissionFile, setSubmissionFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-  const [submitSuccess, setSubmitSuccess] = useState('');
+  const [submitError, setSubmitError] = useState('/');
+  const [submitSuccess, setSubmitSuccess] = useState('/');
 
   const fetchTasks = async () => {
     try {
@@ -37,11 +38,11 @@ export const MemberTasks = () => {
 
   const handleOpenSubmitModal = (task) => {
     setSelectedTask(task);
-    setSubmissionLink(task.submission?.link || '');
-    setSubmissionNotes(task.submission?.notes || '');
+    setSubmissionLink(task.submission?.link || '/');
+    setSubmissionNotes(task.submission?.notes || '/');
     setSubmissionFile(null);
-    setSubmitError('');
-    setSubmitSuccess('');
+    setSubmitError('/');
+    setSubmitSuccess('/');
   };
 
   const handleTaskSubmit = async (e) => {
@@ -52,7 +53,7 @@ export const MemberTasks = () => {
     }
 
     setSubmitting(true);
-    setSubmitError('');
+    setSubmitError('/');
 
     try {
       const formData = new FormData();
@@ -232,12 +233,11 @@ export const MemberTasks = () => {
           </div>
         )}
 
-        {/* Task Submission Modal — Bottom sheet on mobile, centered modal on desktop */}
-        {selectedTask && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150">
+        {/* Task Submission Modal — Portaled to document.body for true full-screen overlay */}
+        {selectedTask && typeof document !== 'undefined' && createPortal(
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
             <div className="fixed inset-0" onClick={() => setSelectedTask(null)} />
-            <div className="relative z-10 w-full max-w-lg bg-card border border-border rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto animate-in slide-in-from-bottom duration-200">
-              <div className="w-12 h-1.5 bg-muted rounded-full mx-auto mb-3 sm:hidden" />
+            <div className="relative z-10 w-full max-w-lg bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto my-auto animate-in zoom-in-95 duration-150">
               <button
                 onClick={() => setSelectedTask(null)}
                 className="absolute top-4 right-4 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:scale-95 transition-transform"
@@ -322,7 +322,8 @@ export const MemberTasks = () => {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </PortalDashboardLayout>

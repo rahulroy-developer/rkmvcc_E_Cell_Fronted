@@ -12,27 +12,27 @@ import api from '../../services/api';
 export const MemberLogin = () => {
   const navigate = useNavigate();
   const { loginMember } = usePortalAuth();
-  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [formData, setFormData] = useState({ email: '/', password: '/' });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState('/');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError('/');
     setLoading(true);
 
     try {
       const res = await api.post('/auth/login/member', formData);
       if (res.data?.success) {
         loginMember(res.data.token, res.data.user);
-        navigate('/team-portal/dashboard/member');
+        navigate('/dashboard/member');
       }
     } catch (err) {
       const data = err.response?.data;
       if (data?.status === 'pending_verification') {
-        navigate('/team-portal/pending-verification', { state: { email: formData.email } });
+        navigate('/pending-verification', { state: { email: formData.email } });
       } else if (data?.profileComplete === false) {
-        navigate('/team-portal/complete-profile', { state: { email: formData.email } });
+        navigate('/complete-profile', { state: { email: formData.email } });
       } else {
         setError(data?.message || 'Authentication failed. Please check your credentials.');
       }
@@ -103,12 +103,12 @@ export const MemberLogin = () => {
         <Separator />
         <p className="text-xs text-muted-foreground text-center">
           Need an account?{' '}
-          <Link to="/team-portal/signup" className="text-emerald-400 hover:underline font-semibold">
+          <Link to="/signup" className="text-emerald-400 hover:underline font-semibold">
             Apply as Normal Member
           </Link>
         </p>
         <div className="text-center">
-          <Link to="/team-portal" className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/" className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
             ← Switch portal tier
           </Link>
         </div>

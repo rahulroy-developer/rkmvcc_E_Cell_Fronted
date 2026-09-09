@@ -8,7 +8,7 @@ export const SuperAdminAuditLogs = () => {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [searchAction, setSearchAction] = useState('');
+  const [searchAction, setSearchAction] = useState('/');
 
   const fetchLogs = async () => {
     setLoading(true);

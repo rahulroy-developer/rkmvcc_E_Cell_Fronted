@@ -4,7 +4,7 @@ import React from 'react';
  * shadcn/ui-aligned Badge component (new-york style)
  * Variants: default, secondary, outline, destructive, success, warning, blue, purple
  */
-export const Badge = ({ className = '', variant = 'default', children, ...props }) => {
+export const Badge = ({ className = '/', variant = 'default', children, ...props }) => {
   const base =
     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors duration-150 select-none';
 

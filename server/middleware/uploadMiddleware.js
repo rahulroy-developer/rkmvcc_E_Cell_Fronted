@@ -21,18 +21,26 @@ const avatarStorage = multer.diskStorage({
   }
 });
 
-// Cloudinary storage for General Documents/Attachments
-const generalStorage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    // Determine the resource type based on mime type. 'auto' usually works best.
-    return {
-      folder: 'ecell_docs',
-      resource_type: 'auto', 
-      // allowing a variety of files (pdf, images, etc.)
-    };
-  }
-});
+// Cloudinary or Local disk storage for General Documents/Attachments
+const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+
+const generalStorage = hasCloudinary
+  ? new CloudinaryStorage({
+      cloudinary: cloudinary,
+      params: async (req, file) => ({
+        folder: 'ecell_docs',
+        resource_type: 'auto',
+      })
+    })
+  : multer.diskStorage({
+      destination: (req, file, cb) => {
+        cb(null, 'uploads/');
+      },
+      filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, 'doc-' + uniqueSuffix + path.extname(file.originalname));
+      }
+    });
 
 // Image file filter
 const imageFilter = (req, file, cb) => {

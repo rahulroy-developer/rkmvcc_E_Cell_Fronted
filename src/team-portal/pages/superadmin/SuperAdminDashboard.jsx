@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Shield, FolderKanban, UserCheck, ShieldAlert, Vote, Users, ArrowRight, Sparkles } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
@@ -11,7 +12,7 @@ export const SuperAdminDashboard = () => {
       title: 'Team Architecture & Builder',
       tag: 'Governance Rule >= 1 Admin',
       desc: 'Create official teams, assign squad leads, and enforce database-level leadership quorum rules.',
-      link: '/team-portal/dashboard/superadmin/teams',
+      link: '/dashboard/superadmin/teams',
       accentColor: 'border-blue-500/20 text-blue-400 bg-blue-500/10',
       icon: FolderKanban
     },
@@ -19,7 +20,7 @@ export const SuperAdminDashboard = () => {
       title: 'Role Elevation & Promotions',
       tag: 'IAM Access Control',
       desc: 'Elevate verified Normal Members to Squad Admin rank or reassign administrative responsibilities.',
-      link: '/team-portal/dashboard/superadmin/roles',
+      link: '/dashboard/superadmin/roles',
       accentColor: 'border-emerald-500/20 text-emerald-400 bg-emerald-500/10',
       icon: UserCheck
     },
@@ -27,7 +28,7 @@ export const SuperAdminDashboard = () => {
       title: 'System Audit Logs',
       tag: 'Immutable Ledger',
       desc: 'View comprehensive tamper-evident records of all administrative actions, consensus votes, and logins.',
-      link: '/team-portal/dashboard/superadmin/audit-logs',
+      link: '/dashboard/superadmin/audit-logs',
       accentColor: 'border-purple-500/20 text-purple-400 bg-purple-500/10',
       icon: ShieldAlert
     },
@@ -35,7 +36,7 @@ export const SuperAdminDashboard = () => {
       title: '3-Admin Consensus Quorum',
       tag: 'Multi-Sig Decision Desk',
       desc: 'Participate as a designated voting administrator on member removal, reactivations, and notice releases.',
-      link: '/team-portal/dashboard/admin/approvals',
+      link: '/dashboard/admin/approvals',
       accentColor: 'border-amber-500/20 text-amber-400 bg-amber-500/10',
       icon: Vote
     }
@@ -64,38 +65,47 @@ export const SuperAdminDashboard = () => {
           {adminSections.map((s, idx) => {
             const Icon = s.icon;
             return (
-              <Link
+              <motion.div
                 key={idx}
-                to={s.link}
-                className="group block active:scale-[0.98] transition-all duration-150 ease-out"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -3, scale: 1.015 }}
+                whileTap={{ scale: 0.985 }}
+                className="h-full"
               >
-                <Card className="hover:border-border h-full flex flex-col justify-between">
-                  <CardHeader className="p-5 sm:p-6 pb-3">
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <div className={`p-2.5 rounded-xl border ${s.accentColor} shadow-inner`}>
-                        <Icon className="w-5 h-5" />
+                <Link
+                  to={s.link}
+                  className="group block h-full"
+                >
+                  <Card className="hover:border-border h-full flex flex-col justify-between">
+                    <CardHeader className="p-5 sm:p-6 pb-3">
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <div className={`p-2.5 rounded-xl border ${s.accentColor} shadow-inner`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="text-[10px] font-mono uppercase text-muted-foreground font-semibold tracking-wider">
+                          {s.tag}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-mono uppercase text-muted-foreground font-semibold tracking-wider">
-                        {s.tag}
-                      </span>
-                    </div>
-                    <CardTitle className="text-sm sm:text-base group-hover:text-foreground transition-colors">
-                      {s.title}
-                    </CardTitle>
-                  </CardHeader>
+                      <CardTitle className="text-sm sm:text-base group-hover:text-foreground transition-colors">
+                        {s.title}
+                      </CardTitle>
+                    </CardHeader>
 
-                  <CardContent className="p-5 sm:p-6 pt-0">
-                    <p className="text-xs text-muted-foreground leading-relaxed font-normal mb-5">
-                      {s.desc}
-                    </p>
+                    <CardContent className="p-5 sm:p-6 pt-0">
+                      <p className="text-xs text-muted-foreground leading-relaxed font-normal mb-5">
+                        {s.desc}
+                      </p>
 
-                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-muted-foreground group-hover:text-purple-300 transition-colors">
-                      <span className="font-semibold">Enter Console</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
+                      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-muted-foreground group-hover:text-purple-300 transition-colors">
+                        <span className="font-semibold">Enter Console</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </motion.div>
             );
           })}
         </div>
