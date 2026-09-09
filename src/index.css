@@ -27,6 +27,8 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 217.2 91.2% 59.8%;
     --radius: 0.5rem;
+    --bg-start: #bdccff;
+    --bg-end: #ffffff;
     /* Sidebar */
     --sidebar: 222.2 84% 5.5%;
     --sidebar-foreground: 210 40% 98%;
@@ -210,35 +212,35 @@
 /* so monochrome and negative are truly colour-free.            */
 /* ============================================================ */
 html.theme-monochrome .portal-root {
-  filter: grayscale(1);
+  /* Removed filter: grayscale(1); to preserve image colors */
 }
 
 html.theme-negative .portal-root {
-  filter: grayscale(1);
+  /* Removed filter: grayscale(1); to preserve image colors */
 }
 
 /* Strip gradient backgrounds that become grey under grayscale filter.
    Any element with a bg-gradient inside the portal becomes pure bg-background. */
-html.theme-monochrome .portal-root [class*="bg-gradient"],
-html.theme-monochrome .portal-root [class*="from-slate"],
-html.theme-monochrome .portal-root [class*="from-gray"],
-html.theme-monochrome .portal-root [class*="via-slate"],
-html.theme-monochrome .portal-root [class*="to-slate"],
-html.theme-monochrome .portal-root [class*="to-emerald"],
-html.theme-monochrome .portal-root [class*="backdrop-blur"] {
+html.theme-monochrome .portal-root [class*="bg-gradient"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-monochrome .portal-root [class*="from-slate"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-monochrome .portal-root [class*="from-gray"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-monochrome .portal-root [class*="via-slate"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-monochrome .portal-root [class*="to-slate"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-monochrome .portal-root [class*="to-emerald"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-monochrome .portal-root [class*="backdrop-blur"]:not(.id-card-bypass *):not(.id-card-bypass) {
   background-image: none !important;
   background-color: hsl(var(--card)) !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
 
-html.theme-negative .portal-root [class*="bg-gradient"],
-html.theme-negative .portal-root [class*="from-slate"],
-html.theme-negative .portal-root [class*="from-gray"],
-html.theme-negative .portal-root [class*="via-slate"],
-html.theme-negative .portal-root [class*="to-slate"],
-html.theme-negative .portal-root [class*="to-emerald"],
-html.theme-negative .portal-root [class*="backdrop-blur"] {
+html.theme-negative .portal-root [class*="bg-gradient"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-negative .portal-root [class*="from-slate"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-negative .portal-root [class*="from-gray"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-negative .portal-root [class*="via-slate"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-negative .portal-root [class*="to-slate"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-negative .portal-root [class*="to-emerald"]:not(.id-card-bypass *):not(.id-card-bypass),
+html.theme-negative .portal-root [class*="backdrop-blur"]:not(.id-card-bypass *):not(.id-card-bypass) {
   background-image: none !important;
   background-color: hsl(var(--card)) !important;
   backdrop-filter: none !important;
@@ -263,3 +265,69 @@ html.theme-negative .portal-root [class*="backdrop-blur"] {
     background-color: hsl(var(--muted-foreground));
   }
 }
+
+/* ============================================================ */
+/* PORTAL SCROLLBAR — hide scrollbars globally inside portal    */
+/* Scrolling still works; bars are just invisible               */
+/* ============================================================ */
+.portal-root *::-webkit-scrollbar {
+  display: none;
+}
+.portal-root * {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================ */
+/* ANIMATIONS & UTILITIES                                        */
+/* ============================================================ */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scroll-horizontal {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-horizontal-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-scroll-horizontal {
+  animation: scroll-horizontal var(--scroll-duration, 40s) linear infinite;
+}
+
+.animate-scroll-horizontal-reverse {
+  animation: scroll-horizontal-reverse var(--scroll-duration, 40s) linear infinite;
+}
+
+.mask-fade {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.bg-radial {
+  background: radial-gradient(ellipse 85% 67% at 50% 100%, rgba(189, 204, 255, 0.45) 0%, transparent 60%);
+}
+
+html.theme-monochrome .bg-radial {
+  background: radial-gradient(ellipse 85% 67% at 50% 100%, rgba(0, 0, 0, 0.06) 0%, transparent 60%);
+}
+

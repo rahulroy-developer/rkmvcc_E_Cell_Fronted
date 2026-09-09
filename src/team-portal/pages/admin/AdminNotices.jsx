@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Plus, Upload, Download, CheckCircle2, AlertCircle, X, ShieldAlert } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
-import api from '../../services/api';
+import api, { getServerUrl } from '../../services/api';
 
 export const AdminNotices = () => {
   const [notices, setNotices] = useState([]);
@@ -65,7 +65,7 @@ export const AdminNotices = () => {
     }
   };
 
-  const serverUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+  const serverUrl = getServerUrl();
 
   return (
     <PortalDashboardLayout role="admin">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { IdCard, AlertCircle } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { DigitalIdCard } from '../../components/DigitalIdCard';
+import { Skeleton } from '@/components/ui/skeleton';
 import { usePortalAuth } from '../../context/PortalAuthContext';
 import api from '../../services/api';
 
@@ -34,24 +35,21 @@ export const SharedIdCardPage = () => {
 
   return (
     <PortalDashboardLayout role={activeUser?.role || 'member'}>
-      <div className="space-y-6 pb-20">
-        <div className="text-center sm:text-left">
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground flex items-center justify-center sm:justify-start gap-2">
-            <IdCard className="w-6 h-6 text-primary" />
-            <span>Official Digital Credential</span>
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Tap the card to flip between front credentials and the authenticating security QR code.
-          </p>
-        </div>
-
+      <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-130px)] py-2">
+        {/* Removed Heading */}
         {error ? (
-          <div className="p-6 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-2 max-w-sm w-full">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
         ) : loading ? (
-          <div className="text-center py-20 text-xs text-muted-foreground">Generating secure credentials...</div>
+          <div className="w-full max-w-[340px] flex flex-col gap-3">
+            <Skeleton className="w-full h-[500px] rounded-[22px]" />
+            <div className="flex gap-2 w-full">
+              <Skeleton className="h-[44px] flex-1 rounded-full" />
+              <Skeleton className="h-[44px] flex-1 rounded-full" />
+            </div>
+          </div>
         ) : (
           <DigitalIdCard cardData={cardData} />
         )}

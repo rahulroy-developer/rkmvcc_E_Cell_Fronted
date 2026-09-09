@@ -10,13 +10,14 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-// Cloudinary storage for Avatars (Profile Pics)
-const avatarStorage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'ecell_avatars',
-    allowed_formats: ['jpeg', 'jpg', 'png', 'webp'],
-    transformation: [{ width: 500, height: 500, crop: 'limit' }]
+// Local disk storage for Avatars (Profile Pics)
+const avatarStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, 'avatar-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
 

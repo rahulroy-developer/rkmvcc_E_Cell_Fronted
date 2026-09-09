@@ -16,8 +16,11 @@ export const signup = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const profilePic = req.file ? req.file.path : '';
+    const profilePic = req.file ? '/uploads/' + req.file.filename : '';
     const profileComplete = Boolean(profilePic);
+
+    // TODO (Cloud Backup): Implement async upload of `req.file.path` to Cloudinary or AWS S3 here
+    // e.g., cloudStorage.upload(req.file.path).catch(console.error);
 
     const newUser = await User.create({
       name: name.trim(),
@@ -68,7 +71,7 @@ export const loginMember = async (req, res) => {
     const user = await User.findOne({ email: email.toLowerCase().trim() });
 
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid credentials or account does not exist.' });
+      return res.status(401).json({ success: false, message: 'Invalid credentials.' });
     }
 
     const isMatch = await user.comparePassword(password);
@@ -133,7 +136,7 @@ export const loginAdmin = async (req, res) => {
     const user = await User.findOne({ email: email.toLowerCase().trim() });
 
     if (!user || user.role !== 'admin') {
-      return res.status(401).json({ success: false, message: 'Invalid admin credentials or insufficient privileges.' });
+      return res.status(401).json({ success: false, message: 'Invalid credentials.' });
     }
 
     const isMatch = await user.comparePassword(password);
@@ -188,7 +191,7 @@ export const loginSuperAdmin = async (req, res) => {
     const user = await User.findOne({ email: email.toLowerCase().trim() });
 
     if (!user || user.role !== 'superadmin') {
-      return res.status(401).json({ success: false, message: 'Invalid super admin credentials or account not found.' });
+      return res.status(401).json({ success: false, message: 'Invalid credentials.' });
     }
 
     const isMatch = await user.comparePassword(password);
@@ -249,9 +252,12 @@ export const completeProfilePhoto = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found.' });
     }
 
-    user.profilePic = req.file.path;
+    user.profilePic = '/uploads/' + req.file.filename;
     user.profileComplete = true;
     await user.save();
+
+    // TODO (Cloud Backup): Implement async upload of `req.file.path` to Cloudinary or AWS S3 here
+    // e.g., cloudStorage.upload(req.file.path).catch(console.error);
 
     await logAudit({
       actorId: user._id,

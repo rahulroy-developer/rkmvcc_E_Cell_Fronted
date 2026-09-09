@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Bell, CheckCheck, Clock, ExternalLink, ArrowLeft, Trash2 } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { usePortalAuth } from '../../context/PortalAuthContext';
 import api from '../../services/api';
@@ -8,6 +8,7 @@ import api from '../../services/api';
 export const NotificationsPage = () => {
   const { memberUser, adminUser, superAdminUser } = usePortalAuth();
   const currentRole = superAdminUser ? 'superadmin' : adminUser ? 'admin' : 'member';
+  const navigate = useNavigate();
 
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +34,7 @@ export const NotificationsPage = () => {
     try {
       await api.put('/profile/notifications/mark-all-read');
       await fetchNotifications();
+      window.dispatchEvent(new Event('notificationsUpdated'));
     } catch (err) {
       console.error('Failed to mark all as read:', err);
     }
@@ -42,32 +44,47 @@ export const NotificationsPage = () => {
     try {
       await api.put(`/profile/notifications/${id}/read`);
       await fetchNotifications();
+      window.dispatchEvent(new Event('notificationsUpdated'));
     } catch (err) {
       console.error('Failed to mark as read:', err);
+    }
+  };
+
+  const handleClearNotifications = async () => {
+    try {
+      await api.delete('/profile/notifications/clear-all');
+      setNotifications([]);
+      window.dispatchEvent(new Event('notificationsUpdated'));
+    } catch (err) {
+      console.error('Failed to clear notifications:', err);
     }
   };
 
   return (
     <PortalDashboardLayout role={currentRole}>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">
-              <Bell className="w-6 h-6 text-primary" />
-              <span>In-App Notifications</span>
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Task updates, verification alerts, meeting reminders, and approval outcomes.
-            </p>
-          </div>
-
-          <button
-            onClick={handleMarkAllRead}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent text-foreground text-xs font-semibold border border-border transition-colors self-start"
-          >
-            <CheckCheck className="w-3.5 h-3.5" />
-            <span>Mark All as Read</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button onClick={() => navigate(-1)} className="p-1.5 hover:bg-secondary rounded-full transition-colors flex items-center gap-1 text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm font-medium pr-2">Back</span>
           </button>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              onClick={handleClearNotifications}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-destructive/10 hover:bg-destructive/20 text-destructive text-xs font-semibold transition-all active:scale-95 min-h-[42px]"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Clear</span>
+            </button>
+            <button
+              onClick={handleMarkAllRead}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary hover:bg-accent text-foreground text-xs font-semibold border border-border transition-all active:scale-95 min-h-[42px]"
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              <span>Mark Read</span>
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -82,7 +99,7 @@ export const NotificationsPage = () => {
               <div
                 key={n._id}
                 onClick={() => !n.read && handleMarkSingleRead(n._id)}
-                className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                className={`p-4 rounded-2xl border transition-all active:scale-[0.99] flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   n.read
                     ? 'bg-card border-border text-muted-foreground opacity-80'
                     : 'bg-card border-primary/50 text-foreground shadow-md cursor-pointer hover:border-primary'

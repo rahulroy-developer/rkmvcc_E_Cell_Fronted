@@ -55,7 +55,10 @@ export const getDigitalIdCard = async (req, res) => {
           email: user.email,
           contactNo: user.mobile,
           team: user.team ? user.team.name : 'Executive Core',
-          role: user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Normal Member'
+          role: user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Normal Member',
+          instagram: user.instagram ? (user.instagram.startsWith('@') ? user.instagram : `@${user.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '')}`) : '@aritra.sen',
+          linkedin: user.linkedin ? user.linkedin.replace(/^https?:\/\/(www\.)?/, '') : 'linkedin.com/in/aritra-sen',
+          website: 'rkmvcc.ac.in'
         },
         back: {
           verificationUrl,

@@ -1,9 +1,29 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Dynamically resolve server and API URLs.
+// When accessed from a phone or over LAN, route via same-origin relative paths (/api and /uploads)
+// so requests use Vite's internal reverse proxy on port 5173.
+// This completely avoids Windows Firewall port 5000 blocks and CORS issues!
+export const getServerUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location.origin) {
+    return window.location.origin;
+  }
+  return 'http://localhost:5000';
+};
+
+export const getApiBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  // Use relative '/api' so it seamlessly proxies through port 5173 on any device/network
+  return '/api';
+};
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json'
   }

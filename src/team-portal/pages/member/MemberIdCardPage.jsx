@@ -28,15 +28,15 @@ export const MemberIdCardPage = () => {
 
   return (
     <PortalDashboardLayout role="member">
-      <div className="space-y-6">
+      <div className="space-y-2 sm:space-y-4">
         {/* Header */}
-        <div className="text-center sm:text-left">
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground flex items-center justify-center sm:justify-start gap-2">
-            <IdCard className="w-6 h-6 text-blue-400" />
-            <span>Official Digital Member Credential</span>
+        <div className="text-center">
+          <h1 className="text-sm sm:text-lg font-bold text-foreground flex items-center justify-center gap-1.5">
+            <IdCard className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+            <span>Official Member Credential</span>
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Tap the card to flip between front credentials and the authenticating security QR code.
+          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
+            Tap card to flip between credentials & security QR code
           </p>
         </div>
 

@@ -36,6 +36,8 @@ export const PortalAuthProvider = ({ children }) => {
 
   // Login handler for Normal Member
   const loginMember = (token, user) => {
+    logout('admin');
+    logout('superadmin');
     setMemberToken(token);
     setMemberUser(user);
     localStorage.setItem('ecell_member_token', token);
@@ -44,6 +46,8 @@ export const PortalAuthProvider = ({ children }) => {
 
   // Login handler for Admin
   const loginAdmin = (token, user) => {
+    logout('member');
+    logout('superadmin');
     setAdminToken(token);
     setAdminUser(user);
     localStorage.setItem('ecell_admin_token', token);
@@ -52,6 +56,8 @@ export const PortalAuthProvider = ({ children }) => {
 
   // Login handler for Super Admin
   const loginSuperAdmin = (token, user) => {
+    logout('member');
+    logout('admin');
     setSuperAdminToken(token);
     setSuperAdminUser(user);
     localStorage.setItem('ecell_superadmin_token', token);
