@@ -11,7 +11,9 @@ import {
   getAdminNotices,
   getApprovalRequests,
   voteOnApprovalRequest,
-  scheduleMeeting
+  scheduleMeeting,
+  getAdminTeams,
+  adminUpdateTeam
 } from '../controllers/adminController.js';
 import { requireAnyAdminAuth } from '../middleware/authMiddleware.js';
 import { uploadGeneral } from '../middleware/uploadMiddleware.js';
@@ -43,5 +45,9 @@ router.post('/approvals/:id/vote', voteOnApprovalRequest);
 
 // Google Calendar & Meet Scheduling
 router.post('/meetings', validate(meetingCreateSchema), scheduleMeeting);
+
+// Admin Team Management
+router.get('/teams', getAdminTeams);
+router.put('/teams/:teamId', adminUpdateTeam);
 
 export default router;

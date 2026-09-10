@@ -5,7 +5,7 @@ import { PortalAuthLayout } from '../../layouts/PortalAuthLayout';
 
 export const PendingVerification = () => {
   const location = useLocation();
-  const email = location.state?.email || '/';
+  const email = location.state?.email || '';
 
   return (
     <PortalAuthLayout

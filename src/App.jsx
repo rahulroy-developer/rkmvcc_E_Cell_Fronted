@@ -8,6 +8,7 @@ import Events from './components/Events';
 import Team from './components/Team';
 import Notice from './components/Notice';
 import Contact from './components/Contact';
+import ClickSpark from './components/animations/ClickSpark';
 
 // Animation logic for the Initial Splash Screen
 const splashVariants = {
@@ -69,7 +70,7 @@ function App() {
           applyThrottle();
         }
         else if (activeSection === 'about') {
-          window.scrollTo({ top: 0, behavior: 'instant' }); 
+          window.scrollTo({ top: 0, behavior: 'instant' });
           setActiveSection('notice');
           applyThrottle();
         }
@@ -107,60 +108,63 @@ function App() {
   };
 
   return (
-    // FIX: Changed 'overflow-hidden' to 'overflow-x-hidden' to allow vertical scrolling
-    <div className="relative min-h-screen w-full overflow-x-hidden selection:bg-[#8ab4f8]/30 selection:text-white text-white">
+    // We wrap your entire app structure inside his new ClickSpark component
+    <ClickSpark sparkColor="#8ab4f8" sparkCount={8}>
+      {/* FIX: Kept your 'overflow-x-hidden' to allow vertical scrolling */}
+      <div className="relative min-h-screen w-full overflow-x-hidden selection:bg-[#8ab4f8]/30 selection:text-white text-white">
 
-      <EarthCanvas onZoomComplete={() => setIsZoomed(true)} activeSection={activeSection} />
+        <EarthCanvas onZoomComplete={() => setIsZoomed(true)} activeSection={activeSection} />
 
-      <div className="relative z-10 min-h-screen">
-        <Navbar isZoomed={isZoomed} activeSection={activeSection} onNavClick={handleNavClick} />
+        <div className="relative z-10 min-h-screen">
+          <Navbar isZoomed={isZoomed} activeSection={activeSection} onNavClick={handleNavClick} />
 
-        <AnimatePresence mode="wait">
-          {activeSection === 'hero' && <Hero key="hero" isZoomed={isZoomed} />}
-          {activeSection === 'about' && <About key="about" />}
-          {activeSection === 'notice' && <Notice key="notice" />}
-          {activeSection === 'events' && <Events key="events" />}
-          {activeSection === 'team' && <Team key="team" />}
-          {activeSection === 'contact' && <Contact key="contact" />}
-        </AnimatePresence>
-      </div>
+          <AnimatePresence mode="wait">
+            {activeSection === 'hero' && <Hero key="hero" isZoomed={isZoomed} />}
+            {activeSection === 'about' && <About key="about" />}
+            {activeSection === 'notice' && <Notice key="notice" />}
+            {activeSection === 'events' && <Events key="events" />}
+            {activeSection === 'team' && <Team key="team" />}
+            {activeSection === 'contact' && <Contact key="contact" />}
+          </AnimatePresence>
+        </div>
 
-      {/* THE INITIAL SPLASH SCREEN OVERLAY */}
-      <AnimatePresence>
-        {initialLoading && (
-          <motion.div
-            variants={splashVariants}
-            exit="exit"
-            className="fixed inset-0 z-[999] bg-[#050505] flex flex-col items-center justify-center pointer-events-auto"
-          >
+        {/* THE INITIAL SPLASH SCREEN OVERLAY */}
+        <AnimatePresence>
+          {initialLoading && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, type: 'spring' }}
-              className="relative flex flex-col items-center"
+              variants={splashVariants}
+              exit="exit"
+              className="fixed inset-0 z-[999] bg-[#050505] flex flex-col items-center justify-center pointer-events-auto"
             >
-              <div className="absolute inset-0 bg-[#8ab4f8] rounded-full blur-[80px] opacity-20 animate-pulse" />
-
-              <img
-                src="/logo.jpg"
-                alt="RKMVCC E-Cell Loading"
-                className="w-40 h-40 md:w-56 md:h-56 rounded-full border border-[#8ab4f8]/30 shadow-[0_0_40px_rgba(138,180,248,0.2)] relative z-10"
-              />
-
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="mt-8 text-[#8ab4f8] font-mono text-sm tracking-[0.4em] font-semibold uppercase"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, type: 'spring' }}
+                className="relative flex flex-col items-center"
               >
-                Loading...
+                <div className="absolute inset-0 bg-[#8ab4f8] rounded-full blur-[80px] opacity-20 animate-pulse" />
+
+                <img
+                  src="/logo.jpg"
+                  alt="RKMVCC E-Cell Loading"
+                  className="w-40 h-40 md:w-56 md:h-56 rounded-full border border-[#8ab4f8]/30 shadow-[0_0_40px_rgba(138,180,248,0.2)] relative z-10"
+                />
+
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                  className="mt-8 text-[#8ab4f8] font-mono text-sm tracking-[0.4em] font-semibold uppercase"
+                >
+                  Loading...
+                </motion.div>
               </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
 
-    </div>
+      </div>
+    </ClickSpark>
   );
 }
 

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Phone, Globe, Lock, Upload, ArrowRight, AlertCircle } from 'lucide-react';
+import { User, Mail, Phone, Globe, Lock, Upload, ArrowRight, AlertCircle, Users } from 'lucide-react';
 import { PortalAuthLayout } from '../../layouts/PortalAuthLayout';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
@@ -32,19 +32,35 @@ const IconInput = ({ icon: Icon, id, label, required, ...inputProps }) => (
 export const MemberSignup = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name: '/',
-    email: '/',
-    mobile: '/',
-    linkedin: '/',
-    instagram: '/',
-    whyJoinUs: '/',
-    password: '/',
-    confirmPassword: '/'
+    name: '',
+    email: '',
+    mobile: '',
+    linkedin: '',
+    instagram: '',
+    whyJoinUs: '',
+    teamId: '',
+    password: '',
+    confirmPassword: ''
   });
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
+  const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('/');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchTeams = async () => {
+      try {
+        const res = await api.get('/public/teams-list');
+        if (res.data?.success) {
+          setTeams(res.data.data);
+        }
+      } catch (err) {
+        console.error('Failed to load teams:', err);
+      }
+    };
+    fetchTeams();
+  }, []);
 
   const set = (key) => (e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }));
 
@@ -58,7 +74,7 @@ export const MemberSignup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('/');
+    setError('');
 
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match.');
@@ -151,8 +167,30 @@ export const MemberSignup = () => {
               value={formData.instagram} onChange={set('instagram')} placeholder="@username" />
           </div>
 
-          <IconInput icon={Globe} id="signup-linkedin" label="LinkedIn Profile URL" required type="url"
-            value={formData.linkedin} onChange={set('linkedin')} placeholder="https://linkedin.com/in/username" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <IconInput icon={Globe} id="signup-linkedin" label="LinkedIn URL" required type="url"
+              value={formData.linkedin} onChange={set('linkedin')} placeholder="linkedin.com/in/..." />
+            
+            <div className="space-y-1">
+              <Label htmlFor="signup-team" className="text-xs font-semibold text-foreground">
+                Join a Team
+              </Label>
+              <div className="relative">
+                <Users className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="signup-team"
+                  value={formData.teamId}
+                  onChange={set('teamId')}
+                  className="w-full h-9 pl-8 pr-3 text-xs rounded-lg bg-background border border-input text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors shadow-sm appearance-none"
+                >
+                  <option value="">No Team (General)</option>
+                  {teams.map(team => (
+                    <option key={team._id} value={team._id}>{team.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Right Column: Statement, Passwords & Actions */}

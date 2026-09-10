@@ -12,7 +12,7 @@ export const AdminMembers = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('/');
+  const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -20,14 +20,14 @@ export const AdminMembers = () => {
   // Review Application Modal State
   const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [verifying, setVerifying] = useState(false);
-  const [verifyMessage, setVerifyMessage] = useState('/');
+  const [verifyMessage, setVerifyMessage] = useState('');
 
   // Request Member Action Modal State (Deactivate / Reactivate / Delete)
   const [actionModalUser, setActionModalUser] = useState(null);
   const [actionType, setActionType] = useState('deactivate_member');
-  const [actionReason, setActionReason] = useState('/');
+  const [actionReason, setActionReason] = useState('');
   const [actionSubmitting, setActionSubmitting] = useState(false);
-  const [actionFeedback, setActionFeedback] = useState('/');
+  const [actionFeedback, setActionFeedback] = useState('');
 
   const fetchMembers = async () => {
     setLoading(true);
@@ -60,7 +60,7 @@ export const AdminMembers = () => {
   // Verify Member Handler
   const handleVerifyMember = async (userId) => {
     setVerifying(true);
-    setVerifyMessage('/');
+    setVerifyMessage('');
     try {
       const res = await api.post(`/admin/verify-member/${userId}`);
       if (res.data?.success) {
@@ -68,7 +68,7 @@ export const AdminMembers = () => {
         await fetchMembers();
         setTimeout(() => {
           setSelectedApplicant(null);
-          setVerifyMessage('/');
+          setVerifyMessage('');
         }, 1500);
       }
     } catch (err) {
@@ -82,7 +82,7 @@ export const AdminMembers = () => {
   const handleInitiateAction = async (e) => {
     e.preventDefault();
     setActionSubmitting(true);
-    setActionFeedback('/');
+    setActionFeedback('');
 
     try {
       const res = await api.post('/admin/request-action', {
@@ -100,8 +100,8 @@ export const AdminMembers = () => {
         await fetchMembers();
         setTimeout(() => {
           setActionModalUser(null);
-          setActionFeedback('/');
-          setActionReason('/');
+          setActionFeedback('');
+          setActionReason('');
         }, 1500);
       }
     } catch (err) {
@@ -237,6 +237,10 @@ export const AdminMembers = () => {
                             >
                               Review Application
                             </button>
+                          ) : (m.role === 'superadmin' && !isSuperAdmin) ? (
+                            <span className="px-3 py-1 text-[11px] font-semibold text-muted-foreground border border-transparent">
+                              Protected
+                            </span>
                           ) : (
                             <button
                               onClick={() => setActionModalUser(m)}

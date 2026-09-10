@@ -6,8 +6,10 @@ import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import api from '../../services/api';
+import { BentoCardGrid, ParticleCard, GlobalSpotlight } from '../../../components/animations/MagicBento';
 
 export const AdminDashboard = () => {
+  const gridRef = React.useRef(null);
   const [metrics, setMetrics] = useState({
     totalMembers: 0,
     pendingVerification: 0,
@@ -74,7 +76,8 @@ export const AdminDashboard = () => {
 
   return (
     <PortalDashboardLayout role="admin">
-      <div className="space-y-6">
+      <BentoCardGrid gridRef={gridRef} className="space-y-6">
+        <GlobalSpotlight gridRef={gridRef} />
         {/* Header Title */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
           <div>
@@ -95,14 +98,15 @@ export const AdminDashboard = () => {
           {metricCards.map((c, i) => {
             const Icon = c.icon;
             return (
-              <motion.div
+              <ParticleCard
                 key={i}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -3, scale: 1.015 }}
-                whileTap={{ scale: 0.985 }}
                 className="h-full"
+                glowColor={
+                  c.badgeColor === 'warning' ? '251, 191, 36' :
+                  c.badgeColor === 'blue' ? '59, 130, 246' :
+                  c.badgeColor === 'purple' ? '168, 85, 247' :
+                  '16, 185, 129'
+                }
               >
                 <Link
                   to={c.link}
@@ -131,20 +135,14 @@ export const AdminDashboard = () => {
                     </CardContent>
                   </Card>
                 </Link>
-              </motion.div>
+              </ParticleCard>
             );
           })}
         </div>
 
         {/* Operational Desks Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -3, scale: 1.015 }}
-            className="h-full"
-          >
+          <ParticleCard className="h-full" glowColor="168, 85, 247">
             <Card className="hover:border-border h-full flex flex-col justify-between">
               <CardHeader className="p-5 sm:p-6 pb-3">
                 <div className="p-2 w-fit rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 mb-2">
@@ -165,15 +163,9 @@ export const AdminDashboard = () => {
                 </Link>
               </CardContent>
             </Card>
-          </motion.div>
+          </ParticleCard>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -3, scale: 1.015 }}
-            className="h-full"
-          >
+          <ParticleCard className="h-full" glowColor="16, 185, 129">
             <Card className="hover:border-border h-full flex flex-col justify-between">
               <CardHeader className="p-5 sm:p-6 pb-3">
                 <div className="p-2 w-fit rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
@@ -194,15 +186,9 @@ export const AdminDashboard = () => {
                 </Link>
               </CardContent>
             </Card>
-          </motion.div>
+          </ParticleCard>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -3, scale: 1.015 }}
-            className="h-full"
-          >
+          <ParticleCard className="h-full" glowColor="59, 130, 246">
             <Card className="hover:border-border h-full flex flex-col justify-between">
               <CardHeader className="p-5 sm:p-6 pb-3">
                 <div className="p-2 w-fit rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-2">
@@ -223,9 +209,9 @@ export const AdminDashboard = () => {
                 </Link>
               </CardContent>
             </Card>
-          </motion.div>
+          </ParticleCard>
         </div>
-      </div>
+      </BentoCardGrid>
     </PortalDashboardLayout>
   );
 };

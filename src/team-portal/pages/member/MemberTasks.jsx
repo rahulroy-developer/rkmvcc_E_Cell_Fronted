@@ -12,12 +12,12 @@ export const MemberTasks = () => {
   const [selectedTask, setSelectedTask] = useState(null);
 
   // Modal Submission form state
-  const [submissionLink, setSubmissionLink] = useState('/');
-  const [submissionNotes, setSubmissionNotes] = useState('/');
+  const [submissionLink, setSubmissionLink] = useState('');
+  const [submissionNotes, setSubmissionNotes] = useState('');
   const [submissionFile, setSubmissionFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('/');
-  const [submitSuccess, setSubmitSuccess] = useState('/');
+  const [submitError, setSubmitError] = useState('');
+  const [submitSuccess, setSubmitSuccess] = useState('');
 
   const fetchTasks = async () => {
     try {
@@ -38,11 +38,11 @@ export const MemberTasks = () => {
 
   const handleOpenSubmitModal = (task) => {
     setSelectedTask(task);
-    setSubmissionLink(task.submission?.link || '/');
-    setSubmissionNotes(task.submission?.notes || '/');
+    setSubmissionLink(task.submission?.link || '');
+    setSubmissionNotes(task.submission?.notes || '');
     setSubmissionFile(null);
-    setSubmitError('/');
-    setSubmitSuccess('/');
+    setSubmitError('');
+    setSubmitSuccess('');
   };
 
   const handleTaskSubmit = async (e) => {
@@ -53,7 +53,7 @@ export const MemberTasks = () => {
     }
 
     setSubmitting(true);
-    setSubmitError('/');
+    setSubmitError('');
 
     try {
       const formData = new FormData();

@@ -14,11 +14,11 @@ export const AdminNotices = () => {
 
   // Draft Notice Modal State
   const [showModal, setShowModal] = useState(false);
-  const [title, setTitle] = useState('/');
-  const [body, setBody] = useState('/');
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
   const [attachment, setAttachment] = useState(null);
   const [drafting, setDrafting] = useState(false);
-  const [feedback, setFeedback] = useState('/');
+  const [feedback, setFeedback] = useState('');
 
   const fetchNotices = async () => {
     try {
@@ -40,7 +40,7 @@ export const AdminNotices = () => {
   const handleDraftNotice = async (e) => {
     e.preventDefault();
     setDrafting(true);
-    setFeedback('/');
+    setFeedback('');
 
     try {
       const formData = new FormData();
@@ -54,13 +54,13 @@ export const AdminNotices = () => {
 
       if (res.data?.success) {
         setFeedback(isSuperAdmin ? 'Notice published instantly via Super Admin override!' : 'Notice drafted and submitted to the 3-Admin Approval Desk!');
-        setTitle('/');
-        setBody('/');
+        setTitle('');
+        setBody('');
         setAttachment(null);
         await fetchNotices();
         setTimeout(() => {
           setShowModal(false);
-          setFeedback('/');
+          setFeedback('');
         }, 1500);
       }
     } catch (err) {

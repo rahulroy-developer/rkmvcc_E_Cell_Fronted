@@ -1,5 +1,5 @@
 import express from 'express';
-import { getPublicTeam, getPublicNotices, getPublicMemberVerification } from '../controllers/publicController.js';
+import { getPublicTeam, getPublicNotices, getPublicMemberVerification, getPublicTeamsList } from '../controllers/publicController.js';
 
 const router = express.Router();
 
@@ -7,5 +7,6 @@ const router = express.Router();
 router.get('/team', getPublicTeam);
 router.get('/notices', getPublicNotices);
 router.get('/verify/:memberId', getPublicMemberVerification);
+router.get('/teams-list', getPublicTeamsList);
 
 export default router;

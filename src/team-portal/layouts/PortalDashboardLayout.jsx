@@ -121,6 +121,7 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
         { label: 'Roster', path: '/dashboard/admin/members', icon: Users, mobilePrimary: true },
         { label: 'Approvals', path: '/dashboard/admin/approvals', icon: Vote, mobilePrimary: true },
         { label: 'Tasks Desk', path: '/dashboard/admin/tasks', icon: CheckSquare, mobilePrimary: true },
+        { label: 'Teams', path: '/dashboard/admin/teams', icon: FolderKanban },
         { label: 'Notices & Pubs', path: '/dashboard/admin/notices', icon: FileText },
         { label: 'Meetings & Meet', path: '/dashboard/admin/meetings', icon: Video },
         { label: 'Notifications', path: '/dashboard/shared/notifications', icon: Bell, badge: unreadCount },
@@ -496,16 +497,16 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute right-0 mt-2 w-40 bg-card border border-border rounded-xl shadow-xl overflow-hidden z-50"
                   >
-                    <button onClick={() => {setTheme('light'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                    <button onClick={() => {setTheme('light'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
                       <Sun className="w-4 h-4" /> Light
                     </button>
-                    <button onClick={() => {setTheme('dark'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                    <button onClick={() => {setTheme('dark'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
                       <Moon className="w-4 h-4" /> Dark
                     </button>
-                    <button onClick={() => {setTheme('monochrome'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'monochrome' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                    <button onClick={() => {setTheme('monochrome'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'monochrome' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
                       <Droplet className="w-4 h-4" /> Monochrome
                     </button>
-                    <button onClick={() => {setTheme('negative'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'negative' ? 'bg-primary/10 text-primary font-semibold' : '/'}`}>
+                    <button onClick={() => {setTheme('negative'); setThemeMenuOpen(false);}} className={`w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-accent ${theme === 'negative' ? 'bg-primary/10 text-primary font-semibold' : ''}`}>
                       <Droplet className="w-4 h-4 rotate-180" /> Negative
                     </button>
                   </motion.div>

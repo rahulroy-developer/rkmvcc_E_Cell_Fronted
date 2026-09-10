@@ -22,6 +22,10 @@ const taskSchema = new mongoose.Schema(
       ref: 'User',
       required: true
     },
+    team: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Team'
+    },
     status: {
       type: String,
       enum: ['pending', 'submitted', 'approved', 'rejected'],

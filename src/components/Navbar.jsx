@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowRight, ShieldCheck } from 'lucide-react';
 
+import GlareHover from './animations/GlareHover';
+
 const navLinks = ['Home', 'About', 'Events', 'Team', 'Contact'];
 
 // Merged: Uses your 'onNavClick' for the curtain, but adds your brother's mobile state
@@ -30,11 +32,21 @@ const Navbar = ({ isZoomed, activeSection, onNavClick }) => {
           onClick={() => onNavClick('hero')}
         >
           <div className="absolute inset-0 bg-white/10 rounded-full blur-md group-hover:bg-white/20 transition-all duration-500" />
-          <img
-            src="/logo.jpg"
-            alt="ECell RKMVCC"
-            className="relative w-12 h-12 md:w-20 md:h-20 object-contain rounded-full border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform duration-500"
-          />
+          <GlareHover
+            glareColor="#ffffff"
+            glareOpacity={0.6}
+            glareAngle={-45}
+            glareSize={250}
+            transitionDuration={600}
+            playOnce={false}
+            className="rounded-full w-12 h-12 md:w-20 md:h-20 p-0 border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform duration-500"
+          >
+            <img
+              src="/logo.jpg"
+              alt="ECell RKMVCC"
+              className="relative w-full h-full object-contain rounded-full"
+            />
+          </GlareHover>
         </div>
       </motion.div>
 

@@ -6,7 +6,7 @@ import { logAudit } from '../utils/auditLogger.js';
 // Signup as Normal Member (the only self-service registration)
 export const signup = async (req, res) => {
   try {
-    const { name, email, mobile, linkedin, instagram, whyJoinUs, password } = req.body;
+    const { name, email, mobile, linkedin, instagram, whyJoinUs, password, teamId } = req.body;
 
     const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
     if (existingUser) {
@@ -49,6 +49,8 @@ export const signup = async (req, res) => {
       socialHandles,
       whyJoinUs: whyJoinUs.trim(),
       role: 'member',
+      team: teamId || null,
+      teamLeftAt: teamId ? null : new Date(),
       status: 'pending_verification',
       profilePic,
       profileComplete,
@@ -57,6 +59,11 @@ export const signup = async (req, res) => {
         lastActiveDate: new Date()
       }
     });
+
+    if (teamId) {
+      const { Team } = await import('../models/Team.js');
+      await Team.findByIdAndUpdate(teamId, { $push: { members: newUser._id } });
+    }
 
     await logAudit({
       actorId: newUser._id,
