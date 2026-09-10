@@ -6,11 +6,11 @@
 ## 1. Credentials
 | Role | Email / Username | Password | Login Link |
 | :--- | :--- | :--- | :--- |
-| **Super Admin** | `superadmin@ecell.org` | `SuperAdmin@2026` | [/team-portal/login/superadmin](http://localhost:5173/team-portal/login/superadmin) |
-| **Admin** | `priya.admin@ecell.org` | `Password@123` | [/team-portal/login/admin](http://localhost:5173/team-portal/login/admin) |
-| **Admin** | `rohan.admin@ecell.org` | `Password@123` | [/team-portal/login/admin](http://localhost:5173/team-portal/login/admin) |
-| **Admin** | `kabir.admin@ecell.org` | `Password@123` | [/team-portal/login/admin](http://localhost:5173/team-portal/login/admin) |
-| **Member** | `aritra@rkmvcc.ac.in` | `Password@123` | [/team-portal/login/member](http://localhost:5173/team-portal/login/member) |
+| **Super Admin** | `superadmin@ecell.org` | `SuperAdmin@2026` | [/portal-e7a9b3f1c5d2/login/superadmin](http://localhost:5173/portal-e7a9b3f1c5d2/login/superadmin) |
+| **Admin** | `priya.admin@ecell.org` | `Password@123` | [/portal-e7a9b3f1c5d2/login/admin](http://localhost:5173/portal-e7a9b3f1c5d2/login/admin) |
+| **Admin** | `rohan.admin@ecell.org` | `Password@123` | [/portal-e7a9b3f1c5d2/login/admin](http://localhost:5173/portal-e7a9b3f1c5d2/login/admin) |
+| **Admin** | `kabir.admin@ecell.org` | `Password@123` | [/portal-e7a9b3f1c5d2/login/admin](http://localhost:5173/portal-e7a9b3f1c5d2/login/admin) |
+| **Member** | `aritra@rkmvcc.ac.in` | `Password@123` | [/portal-e7a9b3f1c5d2/login/member](http://localhost:5173/portal-e7a9b3f1c5d2/login/member) |
 
 ## 2. Role Permissions
 - **Super Admin**: Full oversight, team building, role promotions, audit logs.

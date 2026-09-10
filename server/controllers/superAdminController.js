@@ -74,9 +74,16 @@ export const createTeam = async (req, res) => {
       });
     }
 
+    // Auto-inject all Super Admins into the team
+    const superAdmins = await User.find({ role: 'superadmin' }).select('_id');
+    const superAdminIds = superAdmins.map(sa => sa._id.toString());
+    
+    // Merge super admins into admins array uniquely
+    const uniqueAdmins = [...new Set([...admins, ...superAdminIds])];
+
     // Verify all designated admins exist and hold admin/superadmin role
-    const adminUsers = await User.find({ _id: { $in: admins } });
-    if (adminUsers.length !== admins.length) {
+    const adminUsers = await User.find({ _id: { $in: uniqueAdmins } });
+    if (adminUsers.length !== uniqueAdmins.length) {
       return res.status(400).json({ success: false, message: 'One or more designated admins were not found.' });
     }
 
@@ -88,6 +95,11 @@ export const createTeam = async (req, res) => {
       });
     }
 
+    const standardAdminCount = adminUsers.filter(u => u.role === 'admin').length;
+    if (standardAdminCount > 3) {
+      return res.status(400).json({ success: false, message: 'A team can have a maximum of 3 standard admins.' });
+    }
+
     const existingTeam = await Team.findOne({ name: name.trim() });
     if (existingTeam) {
       return res.status(400).json({ success: false, message: 'A team with this name already exists.' });
@@ -96,12 +108,12 @@ export const createTeam = async (req, res) => {
     const team = await Team.create({
       name: name.trim(),
       description: description || '',
-      admins,
+      admins: uniqueAdmins,
       members
     });
 
     // Update members and admins' team reference
-    const allUserIds = [...new Set([...admins, ...members])];
+    const allUserIds = [...new Set([...uniqueAdmins, ...members])];
     await User.updateMany({ _id: { $in: allUserIds } }, { team: team._id });
 
     await logAudit({
@@ -138,13 +150,35 @@ export const updateTeam = async (req, res) => {
     }
 
     if (admins !== undefined) {
-      if (!Array.isArray(admins) || admins.length < 1) {
+      if (!Array.isArray(admins)) {
+        return res.status(400).json({ success: false, message: 'Admins must be an array.' });
+      }
+
+      // Auto-inject all Super Admins into the team
+      const superAdmins = await User.find({ role: 'superadmin' }).select('_id');
+      const superAdminIds = superAdmins.map(sa => sa._id.toString());
+      
+      const uniqueAdmins = [...new Set([...admins, ...superAdminIds])];
+
+      const adminUsers = await User.find({ _id: { $in: uniqueAdmins } });
+      if (adminUsers.length !== uniqueAdmins.length) {
+        return res.status(400).json({ success: false, message: 'One or more designated admins were not found.' });
+      }
+
+      const nonAdminFound = adminUsers.some(u => u.role !== 'admin' && u.role !== 'superadmin');
+      if (nonAdminFound) {
         return res.status(400).json({
           success: false,
-          message: 'A team must always have at least 1 Admin assigned.'
+          message: 'All users assigned as team admins must hold an Admin or Super Admin role.'
         });
       }
-      team.admins = admins;
+
+      const standardAdminCount = adminUsers.filter(u => u.role === 'admin').length;
+      if (standardAdminCount > 3) {
+        return res.status(400).json({ success: false, message: 'A team can have a maximum of 3 standard admins.' });
+      }
+
+      team.admins = uniqueAdmins;
     }
 
     if (name) team.name = name.trim();

@@ -3,6 +3,7 @@ import { Users, Phone, Mail, Globe, Download, Link2 } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaInstagram, FaTwitter, FaFacebook } from 'react-icons/fa';
 import { getServerUrl } from '../services/api';
 import { usePortalAuth } from '../context/PortalAuthContext';
+import GlareHover from '../../components/animations/GlareHover';
 
 const PLATFORMS = [
   { id: 'github', label: 'GITHUB', icon: FaGithub },
@@ -131,7 +132,16 @@ const FrontCardContent = ({
   goldAccentClass, rowIconClass, rowLabelClass, rowValueClass,
   headerTitleClass, headerSubClass, nameClass, idLabelClass
 }) => (
-  <div className={`id-card-bypass relative w-full max-w-[300px] sm:max-w-[340px] rounded-[22px] p-[2px] bg-gradient-to-b ${frameGradientClass} ${frameBorderClass}`}>
+  <GlareHover
+    glareColor="#ffffff"
+    glareOpacity={0.4}
+    glareAngle={-45}
+    glareSize={250}
+    transitionDuration={600}
+    playOnce={false}
+    className={`id-card-bypass relative w-full max-w-[300px] sm:max-w-[340px] rounded-[22px] p-[2px] bg-gradient-to-b ${frameGradientClass} ${frameBorderClass} overflow-hidden`}
+    style={{ border: 'none' }}
+  >
     <div className={`relative w-full rounded-[20px] overflow-hidden ${cardBgClass} p-3 sm:p-4 flex flex-col justify-between gap-1.5 min-h-[420px] sm:min-h-[480px]`}>
       <CardLogoWatermark isDark={isDark} isNegative={isNegative} />
       
@@ -222,7 +232,7 @@ const FrontCardContent = ({
         </span>
       </div>
     </div>
-  </div>
+  </GlareHover>
 );
 
 const BackCardContent = ({
@@ -231,7 +241,16 @@ const BackCardContent = ({
   goldAccentClass, cornerBorderClass, dividerBorderClass,
   qrContainerClass, passCodeClass
 }) => (
-  <div className={`id-card-bypass relative w-full max-w-[300px] sm:max-w-[340px] rounded-[22px] p-[2px] bg-gradient-to-b ${frameGradientClass} ${frameBorderClass}`}>
+  <GlareHover
+    glareColor="#ffffff"
+    glareOpacity={0.4}
+    glareAngle={-45}
+    glareSize={250}
+    transitionDuration={600}
+    playOnce={false}
+    className={`id-card-bypass relative w-full max-w-[300px] sm:max-w-[340px] rounded-[22px] p-[2px] bg-gradient-to-b ${frameGradientClass} ${frameBorderClass} overflow-hidden`}
+    style={{ border: 'none' }}
+  >
     <div className={`relative w-full h-full rounded-[20px] overflow-hidden ${cardBgClass} p-3 sm:p-4 flex flex-col justify-between min-h-[420px] sm:min-h-[480px]`}>
       <CardLogoWatermark isDark={isDark} isNegative={isNegative} />
       
@@ -266,7 +285,7 @@ const BackCardContent = ({
         </span>
       </div>
     </div>
-  </div>
+  </GlareHover>
 );
 
 export const DigitalIdCard = ({ cardData, hideActions = false }) => {
@@ -278,7 +297,7 @@ export const DigitalIdCard = ({ cardData, hideActions = false }) => {
     const printWindow = window.open('/', '_blank', 'width=850,height=680');
     if (!printWindow) return;
     
-    const cardHtml = printRef.current?.innerHTML || '/';
+    const cardHtml = printRef.current?.innerHTML || '';
     
     printWindow.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>E-Cell ID Card</title>
       <style>

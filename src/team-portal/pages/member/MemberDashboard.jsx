@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CheckSquare, Video, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
@@ -10,12 +10,14 @@ import { Button } from '../../components/ui/Button';
 import { StreakBadge } from '@/components/ui/streak-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import api from '../../services/api';
+import { BentoCardGrid, ParticleCard, GlobalSpotlight } from '../../../components/animations/MagicBento';
 
 export const MemberDashboard = () => {
   const { memberUser, refreshMemberProfile } = usePortalAuth();
   const [tasks, setTasks] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const gridRef = useRef(null);
 
   useEffect(() => {
     refreshMemberProfile?.();
@@ -85,12 +87,11 @@ export const MemberDashboard = () => {
           </div>
         </div>
       ) : (
-        <div className="space-y-2.5 sm:space-y-4">
+        <BentoCardGrid gridRef={gridRef} className="space-y-2.5 sm:space-y-4">
+          <GlobalSpotlight gridRef={gridRef} />
+
           {/* Welcome Card — Native Compact Mobile App Hero Widget */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          <ParticleCard
             className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/80 via-card/90 to-card p-3 sm:p-5 shadow-sm backdrop-blur-xl"
           >
             {/* Ambient lighting */}
@@ -126,15 +127,15 @@ export const MemberDashboard = () => {
                 </div>
 
                 <span className="text-[10px] sm:text-[10.5px] text-muted-foreground font-medium truncate">
-                  {pendingTasks.length > 0 ? `${pendingTasks.length} task${pendingTasks.length > 1 ? 's' : '/'} in queue` : 'All tasks cleared'}
+                  {pendingTasks.length > 0 ? `${pendingTasks.length} task${pendingTasks.length > 1 ? 's' : ''} in queue` : 'All tasks cleared'}
                 </span>
               </div>
             </div>
-          </motion.div>
+          </ParticleCard>
 
           {/* Quick Metrics Widgets — Compact iOS Squircle Cards */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
-            <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.15 }}>
+            <ParticleCard glowColor="251, 191, 36">
               <Link
                 to="/dashboard/member/tasks"
                 className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-amber-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] h-full"
@@ -148,9 +149,9 @@ export const MemberDashboard = () => {
                   <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">To submit</p>
                 </div>
               </Link>
-            </motion.div>
+            </ParticleCard>
 
-            <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.15 }}>
+            <ParticleCard glowColor="16, 185, 129">
               <Link
                 to="/dashboard/member/tasks"
                 className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] h-full"
@@ -164,9 +165,9 @@ export const MemberDashboard = () => {
                   <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">Verified</p>
                 </div>
               </Link>
-            </motion.div>
+            </ParticleCard>
 
-            <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={{ duration: 0.15 }}>
+            <ParticleCard glowColor="59, 130, 246">
               <Link
                 to="/dashboard/member/meetings"
                 className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-card to-secondary/40 border border-border/80 p-2 sm:p-4 flex flex-col justify-between shadow-sm active:scale-[0.96] transition-all hover:border-blue-500/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] h-full"
@@ -180,11 +181,11 @@ export const MemberDashboard = () => {
                   <p className="text-[9px] sm:text-[10px] text-muted-foreground font-medium leading-tight mt-0.5 truncate">Sessions</p>
                 </div>
               </Link>
-            </motion.div>
+            </ParticleCard>
           </div>
 
           {/* Recent Deliverables / Action Items */}
-          <div className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card/85 p-3 sm:p-5 shadow-sm space-y-2.5">
+          <ParticleCard className="rounded-2xl sm:rounded-3xl border border-border/80 bg-card/85 p-3 sm:p-5 shadow-sm space-y-2.5">
             <div className="flex items-center justify-between pb-1 border-b border-border/50">
               <div className="flex items-center gap-1.5">
                 <div className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
@@ -254,9 +255,9 @@ export const MemberDashboard = () => {
                 <span>Open Deliverables Desk</span>
               </button>
             </Link>
-          </div>
-        </div>
-    )}
+          </ParticleCard>
+        </BentoCardGrid>
+      )}
     </PortalDashboardLayout>
   );
 };

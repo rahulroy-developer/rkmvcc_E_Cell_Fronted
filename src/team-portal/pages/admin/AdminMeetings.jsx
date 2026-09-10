@@ -11,13 +11,13 @@ export const AdminMeetings = () => {
 
   // Schedule Modal State
   const [showModal, setShowModal] = useState(false);
-  const [title, setTitle] = useState('/');
-  const [description, setDescription] = useState('/');
-  const [dateTime, setDateTime] = useState('/');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [dateTime, setDateTime] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [attendees, setAttendees] = useState([]);
   const [scheduling, setScheduling] = useState(false);
-  const [feedback, setFeedback] = useState('/');
+  const [feedback, setFeedback] = useState('');
 
   const fetchData = async () => {
     try {
@@ -41,7 +41,7 @@ export const AdminMeetings = () => {
   const handleScheduleMeeting = async (e) => {
     e.preventDefault();
     setScheduling(true);
-    setFeedback('/');
+    setFeedback('');
 
     try {
       const res = await api.post('/admin/meetings', {
@@ -54,14 +54,14 @@ export const AdminMeetings = () => {
 
       if (res.data?.success) {
         setFeedback('Meeting scheduled! Google Meet link generated and dispatched to attendees.');
-        setTitle('/');
-        setDescription('/');
-        setDateTime('/');
+        setTitle('');
+        setDescription('');
+        setDateTime('');
         setAttendees([]);
         await fetchData();
         setTimeout(() => {
           setShowModal(false);
-          setFeedback('/');
+          setFeedback('');
         }, 1500);
       }
     } catch (err) {

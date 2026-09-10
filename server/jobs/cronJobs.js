@@ -98,4 +98,52 @@ export const initCronJobs = () => {
       console.error('[Cron Error] Meeting reminder sweep failed:', err.message);
     }
   });
+
+  // 3. Auto-deactivate users without a team for 1 week — Runs daily at midnight
+  cron.schedule('0 0 * * *', async () => {
+    try {
+      const { User } = await import('../models/User.js');
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+      const usersToDeactivate = await User.find({
+        team: null,
+        teamLeftAt: { $lte: sevenDaysAgo },
+        status: { $in: ['active', 'pending_verification'] }
+      });
+
+      for (const user of usersToDeactivate) {
+        user.status = 'deactivated';
+        await user.save();
+
+        await Notification.create({
+          user: user._id,
+          title: 'Account Automatically Deactivated',
+          message: 'Your account was deactivated because you have not been part of a team for 1 week.',
+          type: 'system'
+        });
+
+        if (user.email) {
+          await sendEmail({
+            to: user.email,
+            subject: 'Account Deactivated — E-Cell Portal',
+            text: 'Your account on the E-Cell Portal has been automatically deactivated because you have not been assigned to any team for 1 week. Please contact an admin if you believe this is a mistake.'
+          });
+        }
+
+        await logAudit({
+          action: 'AUTO_DEACTIVATE_USER',
+          targetType: 'User',
+          targetId: user._id,
+          details: { email: user.email, teamLeftAt: user.teamLeftAt }
+        });
+      }
+
+      if (usersToDeactivate.length > 0) {
+        console.log(`[Cron] Auto-deactivated ${usersToDeactivate.length} users due to 1-week team absence.`);
+      }
+    } catch (err) {
+      console.error('[Cron Error] Auto-deactivation job failed:', err.message);
+    }
+  });
 };

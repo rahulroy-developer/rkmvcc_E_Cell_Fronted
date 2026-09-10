@@ -7,7 +7,7 @@ export const PublicVerifyPage = () => {
   const { memberId } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('/');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchVerification = async () => {
