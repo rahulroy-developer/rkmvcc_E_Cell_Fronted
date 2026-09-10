@@ -85,7 +85,7 @@ const Earth = ({ activeSection }) => {
     const safeDelta = Math.min(delta, 0.1);
     const time = state.clock.getElapsedTime();
 
-    if (activeSection === 'hero') {
+    if (activeSection !== 'about') {
       ambientY.current += 0.04 * safeDelta;
       currentY.current = THREE.MathUtils.lerp(currentY.current, ambientY.current, 2 * safeDelta);
       cloudsRef.current.rotation.y += 0.05 * safeDelta;
