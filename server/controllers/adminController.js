@@ -158,6 +158,10 @@ export const requestMemberAction = async (req, res) => {
 
     const isSuperAdmin = req.user.role === 'superadmin';
 
+    if (targetUser.role === 'superadmin' && !isSuperAdmin) {
+      return res.status(403).json({ success: false, message: 'Permission denied: Admins cannot take action against a Super Admin.' });
+    }
+
     // Super Admin Unilateral Override: Executes immediately without requiring 3-admin consensus
     if (isSuperAdmin) {
       if (actionType === 'deactivate_member') {
@@ -238,19 +242,31 @@ export const requestMemberAction = async (req, res) => {
 // 5. Create & Assign Tasks
 export const createTask = async (req, res) => {
   try {
-    const { title, description, assignedTo, dueDate } = req.body;
+    const { title, description, assignedTo, teamId, dueDate } = req.body;
+
+    let finalAssignedTo = assignedTo || [];
+
+    if (teamId) {
+      const { Team } = await import('../models/Team.js');
+      const team = await Team.findById(teamId).populate('members');
+      if (!team) {
+        return res.status(404).json({ success: false, message: 'Team not found.' });
+      }
+      const memberIds = team.members.map(m => m._id.toString());
+      finalAssignedTo = [...new Set([...finalAssignedTo, ...memberIds])];
+    }
 
     const task = await Task.create({
       title: title.trim(),
       description: description || '',
-      assignedTo,
+      assignedTo: finalAssignedTo,
+      team: teamId || null,
       createdBy: req.user._id,
       dueDate: new Date(dueDate),
       status: 'pending'
     });
 
-    // Notify all assigned members
-    const assignedUsers = await User.find({ _id: { $in: assignedTo } });
+    const assignedUsers = await User.find({ _id: { $in: finalAssignedTo } });
     for (const member of assignedUsers) {
       await Notification.create({
         user: member._id,
@@ -275,7 +291,7 @@ export const createTask = async (req, res) => {
       action: 'CREATE_TASK',
       targetType: 'Task',
       targetId: task._id,
-      details: { title: task.title, assignedCount: assignedTo.length },
+      details: { title: task.title, assignedCount: finalAssignedTo.length },
       req
     });
 
@@ -628,5 +644,82 @@ export const scheduleMeeting = async (req, res) => {
   } catch (err) {
     console.error('[Schedule Meeting Error]', err);
     return res.status(500).json({ success: false, message: 'Failed to schedule meeting.', error: err.message });
+  }
+};
+
+// 13. Admin View Managed Teams
+export const getAdminTeams = async (req, res) => {
+  try {
+    const isSuperAdmin = req.user.role === 'superadmin';
+    const { Team } = await import('../models/Team.js');
+    
+    // Super Admins can see all teams, normal Admins see only teams they manage
+    const query = isSuperAdmin ? {} : { admins: req.user._id };
+    
+    const teams = await Team.find(query)
+      .populate('admins', 'name email role profilePic')
+      .populate('members', 'name email role profilePic status ecellId')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ success: true, count: teams.length, teams });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load teams.', error: err.message });
+  }
+};
+
+// 14. Admin Update Team Members (Add/Kick)
+export const adminUpdateTeam = async (req, res) => {
+  try {
+    const { teamId } = req.params;
+    const { members } = req.body;
+
+    const { Team } = await import('../models/Team.js');
+    const team = await Team.findById(teamId);
+    
+    if (!team) {
+      return res.status(404).json({ success: false, message: 'Team not found.' });
+    }
+
+    const isSuperAdmin = req.user.role === 'superadmin';
+    const isTeamAdmin = team.admins.some(adminId => adminId.toString() === req.user._id.toString());
+    
+    if (!isSuperAdmin && !isTeamAdmin) {
+      return res.status(403).json({ success: false, message: 'You are not authorized to manage this team.' });
+    }
+
+    if (members !== undefined) {
+      const currentMembers = team.members.map(m => m.toString());
+      const newMembers = members.map(m => m.toString());
+      const kickedMembers = currentMembers.filter(m => !newMembers.includes(m));
+
+      team.members = members;
+      await team.save();
+
+      // Update team to null and set teamLeftAt for kicked members
+      if (kickedMembers.length > 0) {
+        await User.updateMany(
+          { _id: { $in: kickedMembers } },
+          { team: null, teamLeftAt: new Date() }
+        );
+      }
+      
+      // Link the team reference for remaining/added members
+      await User.updateMany({ _id: { $in: members } }, { team: team._id });
+    }
+
+    await logAudit({
+      actorId: req.user._id,
+      actorName: req.user.name,
+      role: req.user.role,
+      action: 'ADMIN_UPDATE_TEAM_MEMBERS',
+      targetType: 'Team',
+      targetId: team._id,
+      details: { teamName: team.name },
+      req
+    });
+
+    return res.status(200).json({ success: true, message: 'Team members updated successfully.', team });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to update team.', error: err.message });
   }
 };

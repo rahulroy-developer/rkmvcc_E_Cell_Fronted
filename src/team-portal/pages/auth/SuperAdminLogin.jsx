@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { Mail, Lock, ArrowRight, AlertCircle, KeyRound, Eye, EyeOff } from 'lucide-react';
 import { PortalAuthLayout } from '../../layouts/PortalAuthLayout';
 import { usePortalAuth } from '../../context/PortalAuthContext';
 import { Input } from '../../components/ui/Input';
@@ -12,13 +12,14 @@ import api from '../../services/api';
 export const SuperAdminLogin = () => {
   const navigate = useNavigate();
   const { loginSuperAdmin } = usePortalAuth();
-  const [formData, setFormData] = useState({ email: '/', password: '/' });
+  const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('/');
+  const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('/');
+    setError('');
     setLoading(true);
 
     try {
@@ -60,6 +61,7 @@ export const SuperAdminLogin = () => {
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="pl-9 focus-visible:ring-purple-500/50"
+              placeholder="write your mail"
             />
           </div>
         </div>
@@ -71,13 +73,20 @@ export const SuperAdminLogin = () => {
             <Lock className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="sa-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="pl-9 focus-visible:ring-purple-500/50"
+              className="pl-9 pr-10 focus-visible:ring-purple-500/50"
               placeholder="••••••••"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 

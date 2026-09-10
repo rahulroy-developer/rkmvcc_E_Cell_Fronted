@@ -5,8 +5,10 @@ import { Shield, FolderKanban, UserCheck, ShieldAlert, Vote, Users, ArrowRight, 
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
+import { BentoCardGrid, ParticleCard, GlobalSpotlight } from '../../../components/animations/MagicBento';
 
 export const SuperAdminDashboard = () => {
+  const gridRef = React.useRef(null);
   const adminSections = [
     {
       title: 'Team Architecture & Builder',
@@ -44,7 +46,8 @@ export const SuperAdminDashboard = () => {
 
   return (
     <PortalDashboardLayout role="superadmin">
-      <div className="space-y-6">
+      <BentoCardGrid gridRef={gridRef} className="space-y-6">
+        <GlobalSpotlight gridRef={gridRef} />
         {/* Header Title */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
           <div>
@@ -65,14 +68,15 @@ export const SuperAdminDashboard = () => {
           {adminSections.map((s, idx) => {
             const Icon = s.icon;
             return (
-              <motion.div
+              <ParticleCard
                 key={idx}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -3, scale: 1.015 }}
-                whileTap={{ scale: 0.985 }}
                 className="h-full"
+                glowColor={
+                  s.title.includes('Team Architecture') ? '59, 130, 246' :
+                  s.title.includes('Role Elevation') ? '16, 185, 129' :
+                  s.title.includes('System Audit') ? '168, 85, 247' :
+                  '251, 191, 36'
+                }
               >
                 <Link
                   to={s.link}
@@ -105,11 +109,11 @@ export const SuperAdminDashboard = () => {
                     </CardContent>
                   </Card>
                 </Link>
-              </motion.div>
+              </ParticleCard>
             );
           })}
         </div>
-      </div>
+      </BentoCardGrid>
     </PortalDashboardLayout>
   );
 };

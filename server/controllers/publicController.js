@@ -113,3 +113,16 @@ export const getPublicMemberVerification = async (req, res) => {
     return res.status(500).json({ success: false, message: 'Verification lookup failed.', error: err.message });
   }
 };
+
+// 4. GET /api/public/teams-list
+// Returns a simple list of teams for signup dropdown
+export const getPublicTeamsList = async (req, res) => {
+  try {
+    const { Team } = await import('../models/Team.js');
+    const teams = await Team.find().select('name description').lean();
+    return res.status(200).json({ success: true, data: teams });
+  } catch (err) {
+    console.error('[Public Teams List API Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to fetch teams list.', error: err.message });
+  }
+};

@@ -40,7 +40,7 @@ export const ProfileSettings = () => {
   const navigate = useNavigate();
   const { activeUser, activeToken, refreshMemberProfile, updateActiveUser, logout } = usePortalAuth();
   
-  const [name, setName] = useState(activeUser?.name || '/');
+  const [name, setName] = useState(activeUser?.name || '');
   const [socialHandles, setSocialHandles] = useState(activeUser?.socialHandles || []);
 
   // On mount, fetch live full profile from GET /profile (works for all roles: member, admin, superadmin)
@@ -50,7 +50,7 @@ export const ProfileSettings = () => {
         const res = await api.get('/profile');
         if (res.data?.success && res.data.user) {
           updateActiveUser?.(res.data.user);
-          setName(res.data.user.name || '/');
+          setName(res.data.user.name || '');
           let handles = res.data.user.socialHandles || [];
           if (handles.length === 0) {
             if (res.data.user.linkedin) {
@@ -72,7 +72,7 @@ export const ProfileSettings = () => {
   // Sync state whenever activeUser changes/loads
   React.useEffect(() => {
     if (activeUser) {
-      setName(activeUser.name || '/');
+      setName(activeUser.name || '');
       let handles = activeUser.socialHandles || [];
       if (handles.length === 0) {
         if (activeUser.linkedin) {
@@ -86,18 +86,18 @@ export const ProfileSettings = () => {
     }
   }, [activeUser]);
   
-  const [password, setPassword] = useState('/');
-  const [oldPassword, setOldPassword] = useState('/');
+  const [password, setPassword] = useState('');
+  const [oldPassword, setOldPassword] = useState('');
   
   const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState('/');
+  const [feedback, setFeedback] = useState('');
 
   // Password Modal State
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
-  const [modalOldPassword, setModalOldPassword] = useState('/');
-  const [modalNewPassword, setModalNewPassword] = useState('/');
-  const [modalConfirmPassword, setModalConfirmPassword] = useState('/');
-  const [passwordError, setPasswordError] = useState('/');
+  const [modalOldPassword, setModalOldPassword] = useState('');
+  const [modalNewPassword, setModalNewPassword] = useState('');
+  const [modalConfirmPassword, setModalConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   // Image Cropping State
   const [imageSrc, setImageSrc] = useState(null);
@@ -109,7 +109,7 @@ export const ProfileSettings = () => {
   // Social Modal State
   const [socialModalOpen, setSocialModalOpen] = useState(false);
   const [editingSocialIndex, setEditingSocialIndex] = useState(null);
-  const [socialForm, setSocialForm] = useState({ platform: 'linkedin', url: '/', isHidden: false });
+  const [socialForm, setSocialForm] = useState({ platform: 'linkedin', url: '', isHidden: false });
 
   const PLATFORMS = [
     { id: 'github', label: 'GitHub', icon: FaGithub },
@@ -147,7 +147,7 @@ export const ProfileSettings = () => {
       setPasswordError('Password must be at least 6 characters.');
       return;
     }
-    setPasswordError('/');
+    setPasswordError('');
     setPassword(modalNewPassword);
     setOldPassword(modalOldPassword);
     setPasswordModalOpen(false);
@@ -157,7 +157,7 @@ export const ProfileSettings = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setFeedback('/');
+    setFeedback('');
 
     try {
       const formData = new FormData();
@@ -189,11 +189,11 @@ export const ProfileSettings = () => {
 
       if (res.data?.success) {
         setFeedback('Profile updated successfully!');
-        setPassword('/');
-        setOldPassword('/');
-        setModalOldPassword('/');
-        setModalNewPassword('/');
-        setModalConfirmPassword('/');
+        setPassword('');
+        setOldPassword('');
+        setModalOldPassword('');
+        setModalNewPassword('');
+        setModalConfirmPassword('');
         setImageSrc(null); // Clear cropper on success
         if (res.data?.user) {
           updateActiveUser?.(res.data.user);
@@ -331,7 +331,7 @@ export const ProfileSettings = () => {
                       type="button" 
                       onClick={() => {
                         setEditingSocialIndex(null);
-                        setSocialForm({ platform: 'linkedin', url: '/', isHidden: false });
+                        setSocialForm({ platform: 'linkedin', url: '', isHidden: false });
                         setSocialModalOpen(true);
                       }}
                       className="text-[10px] flex items-center gap-1 text-primary hover:underline font-semibold"

@@ -7,14 +7,16 @@ import api, { getServerUrl } from '../../services/api';
 export const AdminTasks = () => {
   const [tasks, setTasks] = useState([]);
   const [members, setMembers] = useState([]);
+  const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Create Task Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [title, setTitle] = useState('/');
-  const [description, setDescription] = useState('/');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [assignedTo, setAssignedTo] = useState([]);
-  const [dueDate, setDueDate] = useState('/');
+  const [teamId, setTeamId] = useState('');
+  const [dueDate, setDueDate] = useState('');
   const [creating, setCreating] = useState(false);
 
   // Review Submission Modal State
@@ -23,12 +25,14 @@ export const AdminTasks = () => {
 
   const fetchData = async () => {
     try {
-      const [tasksRes, membersRes] = await Promise.all([
+      const [tasksRes, membersRes, teamsRes] = await Promise.all([
         api.get('/admin/tasks'),
-        api.get('/admin/members?status=active&limit=100')
+        api.get('/admin/members?status=active&limit=100'),
+        api.get('/admin/teams')
       ]);
       if (tasksRes.data?.success) setTasks(tasksRes.data.tasks || []);
       if (membersRes.data?.success) setMembers(membersRes.data.members || []);
+      if (teamsRes.data?.success) setTeams(teamsRes.data.teams || []);
     } catch (err) {
       console.error('Failed to load tasks data:', err);
     } finally {
@@ -42,8 +46,8 @@ export const AdminTasks = () => {
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    if (assignedTo.length === 0) {
-      alert('Please assign at least one member to the task.');
+    if (assignedTo.length === 0 && !teamId) {
+      alert('Please assign at least one member or select a team for the task.');
       return;
     }
 
@@ -53,14 +57,16 @@ export const AdminTasks = () => {
         title,
         description,
         assignedTo,
+        teamId,
         dueDate
       });
       if (res.data?.success) {
         setShowCreateModal(false);
-        setTitle('/');
-        setDescription('/');
+        setTitle('');
+        setDescription('');
         setAssignedTo([]);
-        setDueDate('/');
+        setTeamId('');
+        setDueDate('');
         await fetchData();
       }
     } catch (err) {
@@ -234,9 +240,26 @@ export const AdminTasks = () => {
 
                 <div>
                   <label className="block font-semibold text-foreground mb-1">
-                    Assign Members ({assignedTo.length} selected) *
+                    Assign to Team
                   </label>
-                  <div className="max-h-36 overflow-y-auto p-2 rounded-lg bg-background border border-border space-y-1">
+                  <select
+                    value={teamId}
+                    onChange={(e) => {
+                      setTeamId(e.target.value);
+                      if (e.target.value) setAssignedTo([]); // Clear individuals if team selected
+                    }}
+                    className="w-full p-2.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:border-blue-500 mb-3"
+                  >
+                    <option value="">No Team (Select Individual Members Below)</option>
+                    {teams.map(team => (
+                      <option key={team._id} value={team._id}>{team.name}</option>
+                    ))}
+                  </select>
+
+                  <label className="block font-semibold text-foreground mb-1">
+                    Or Assign Individual Members ({assignedTo.length} selected)
+                  </label>
+                  <div className={`max-h-36 overflow-y-auto p-2 rounded-lg bg-background border border-border space-y-1 ${teamId ? 'opacity-50 pointer-events-none' : ''}`}>
                     {members.map((m) => {
                       const isChecked = assignedTo.includes(m._id);
                       return (
@@ -247,6 +270,7 @@ export const AdminTasks = () => {
                           <input
                             type="checkbox"
                             checked={isChecked}
+                            disabled={!!teamId}
                             onChange={(e) => {
                               if (e.target.checked) {
                                 setAssignedTo([...assignedTo, m._id]);

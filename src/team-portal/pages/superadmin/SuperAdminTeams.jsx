@@ -11,12 +11,12 @@ export const SuperAdminTeams = () => {
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
-  const [name, setName] = useState('/');
-  const [description, setDescription] = useState('/');
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [selectedAdmins, setSelectedAdmins] = useState([]);
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [creating, setCreating] = useState(false);
-  const [feedback, setFeedback] = useState('/');
+  const [feedback, setFeedback] = useState('');
 
   const fetchData = async () => {
     try {
@@ -50,7 +50,7 @@ export const SuperAdminTeams = () => {
     }
 
     setCreating(true);
-    setFeedback('/');
+    setFeedback('');
 
     try {
       const res = await api.post('/superadmin/teams', {
@@ -62,14 +62,14 @@ export const SuperAdminTeams = () => {
 
       if (res.data?.success) {
         setFeedback(`Team "${res.data.team.name}" created successfully with ${selectedAdmins.length} admin(s)!`);
-        setName('/');
-        setDescription('/');
+        setName('');
+        setDescription('');
         setSelectedAdmins([]);
         setSelectedMembers([]);
         await fetchData();
         setTimeout(() => {
           setShowModal(false);
-          setFeedback('/');
+          setFeedback('');
         }, 1500);
       }
     } catch (err) {

@@ -4,6 +4,7 @@ import EarthCanvas from './components/EarthCanvas';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
+import ClickSpark from './components/animations/ClickSpark';
 
 function App() {
   const [isZoomed, setIsZoomed] = useState(false);
@@ -62,19 +63,21 @@ function App() {
   }, [activeSection, isZoomed]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden selection:bg-[#8ab4f8]/30 selection:text-white text-white">
-      <EarthCanvas onZoomComplete={() => setIsZoomed(true)} activeSection={activeSection} />
+    <ClickSpark sparkColor="#8ab4f8" sparkCount={8}>
+      <div className="relative min-h-screen w-full overflow-hidden selection:bg-[#8ab4f8]/30 selection:text-white text-white">
+        <EarthCanvas onZoomComplete={() => setIsZoomed(true)} activeSection={activeSection} />
 
-      <div className="relative z-10 min-h-screen">
-        <Navbar isZoomed={isZoomed} activeSection={activeSection} setActiveSection={setActiveSection} />
+        <div className="relative z-10 min-h-screen">
+          <Navbar isZoomed={isZoomed} activeSection={activeSection} setActiveSection={setActiveSection} />
 
-        {/* Smooth transitions for sections */}
-        <AnimatePresence mode="wait">
-          {activeSection === 'hero' && <Hero key="hero" isZoomed={isZoomed} />}
-          {activeSection === 'about' && <About key="about" />}
-        </AnimatePresence>
+          {/* Smooth transitions for sections */}
+          <AnimatePresence mode="wait">
+            {activeSection === 'hero' && <Hero key="hero" isZoomed={isZoomed} />}
+            {activeSection === 'about' && <About key="about" />}
+          </AnimatePresence>
+        </div>
       </div>
-    </div>
+    </ClickSpark>
   );
 }
 
