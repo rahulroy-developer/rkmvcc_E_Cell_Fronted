@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Shield, FolderKanban, UserCheck, ShieldAlert, Vote, Users, ArrowRight, Sparkles } from 'lucide-react';
+import { FolderKanban, UserCheck, ShieldAlert, Vote, ArrowRight } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';

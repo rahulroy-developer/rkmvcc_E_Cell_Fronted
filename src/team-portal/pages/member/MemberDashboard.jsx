@@ -4,9 +4,7 @@ import { motion } from 'framer-motion';
 import { CheckSquare, Video, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { usePortalAuth } from '../../context/PortalAuthContext';
-import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
+import { Card, CardHeader } from '../../components/ui/Card';
 import { StreakBadge } from '@/components/ui/streak-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import api from '../../services/api';
@@ -36,10 +34,9 @@ export const MemberDashboard = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [refreshMemberProfile]);
 
   const pendingTasks = tasks.filter((t) => t.status === 'pending');
-  const submittedTasks = tasks.filter((t) => t.status === 'submitted');
   const approvedTasks = tasks.filter((t) => t.status === 'approved');
 
   return (

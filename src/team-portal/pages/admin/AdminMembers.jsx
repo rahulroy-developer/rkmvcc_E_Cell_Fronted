@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { Users, Search, UserCheck, ShieldAlert, AlertCircle, CheckCircle2, X, ExternalLink, Shield } from 'lucide-react';
@@ -9,13 +9,13 @@ import api, { getServerUrl } from '../../services/api';
 export const AdminMembers = () => {
   const { superAdminUser } = usePortalAuth();
   const isSuperAdmin = Boolean(superAdminUser);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [, setTotalPages] = useState(1);
 
   // Review Application Modal State
   const [selectedApplicant, setSelectedApplicant] = useState(null);
@@ -29,7 +29,7 @@ export const AdminMembers = () => {
   const [actionSubmitting, setActionSubmitting] = useState(false);
   const [actionFeedback, setActionFeedback] = useState('');
 
-  const fetchMembers = async () => {
+  const fetchMembers = useCallback(async () => {
     setLoading(true);
     try {
       const params = { page, limit: 12, search };
@@ -45,11 +45,11 @@ export const AdminMembers = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, statusFilter]);
 
   useEffect(() => {
     fetchMembers();
-  }, [page, statusFilter]);
+  }, [fetchMembers]);
 
   const handleSearch = (e) => {
     e.preventDefault();

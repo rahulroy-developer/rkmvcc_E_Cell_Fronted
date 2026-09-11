@@ -1,3 +1,9 @@
+/**
+ * @file App.jsx
+ * @description The main entry point for the public-facing E-Cell Website.
+ * Acts as a single-page scrolling application utilizing intersection observers
+ * for scroll spy functionality and hosts the 3D Earth Canvas.
+ */
 import React, { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import EarthCanvas from './components/EarthCanvas';

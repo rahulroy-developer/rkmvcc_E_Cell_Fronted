@@ -1,9 +1,15 @@
+/**
+ * @file PortalDashboardLayout.jsx
+ * @description The core layout wrapper for all authenticated Team Portal views.
+ * Handles the responsive sidebar/bottom navigation menu, dynamic role-based 
+ * routing structure, and the global notification center.
+ */
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, CheckSquare, IdCard, Video, Bell, Users, Vote,
-  FileText, ShieldAlert, UserCheck, FolderKanban, LogOut, MoreHorizontal,
+  FileText, ShieldAlert, UserCheck, FolderKanban, LogOut,
   X, Sparkles, ChevronRight, Sun, Moon, Palette, Droplet, User as UserIcon,
   CheckCheck, Clock, ExternalLink
 } from 'lucide-react';
@@ -141,7 +147,6 @@ export const PortalDashboardLayout = ({ children, role = 'member' }) => {
 
   const allNavItems = getAllNavItems();
   const mobilePrimaryTabs = allNavItems.filter((item) => item.mobilePrimary);
-  const mobileSecondaryItems = allNavItems.filter((item) => !item.mobilePrimary);
 
   const roleStyles = {
     member: {

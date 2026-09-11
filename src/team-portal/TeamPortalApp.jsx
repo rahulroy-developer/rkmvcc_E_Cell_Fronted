@@ -36,7 +36,6 @@ import { SuperAdminAuditLogs } from './pages/superadmin/SuperAdminAuditLogs';
 
 // Shared Pages
 import { NotificationsPage } from './pages/shared/NotificationsPage';
-import { PublicVerifyPage } from './pages/shared/PublicVerifyPage';
 import { ProfileSettings } from './pages/shared/ProfileSettings';
 import { SharedIdCardPage } from './pages/shared/SharedIdCardPage';
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Vote, CheckCircle2, XCircle, Clock, ShieldCheck, AlertCircle, User, FileText } from 'lucide-react';
+import { Vote, CheckCircle2, XCircle } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import { usePortalAuth } from '../../context/PortalAuthContext';
 import api from '../../services/api';
