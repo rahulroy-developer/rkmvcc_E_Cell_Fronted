@@ -126,7 +126,7 @@ const GoogleWalletButton = ({ onClick }) => (
 
 const FrontCardContent = ({
   front, photoUrl, visibleSocials,
-  isDark, isNegative, isMono,
+  isDark, isNegative,
   frameGradientClass, frameBorderClass, cardBgClass,
   logoRingClass, photoRingClass, cornerBorderClass, dividerBorderClass,
   goldAccentClass, rowIconClass, rowLabelClass, rowValueClass,
@@ -236,7 +236,7 @@ const FrontCardContent = ({
 );
 
 const BackCardContent = ({
-  back, isDark, isNegative, isMono,
+  back, isDark, isNegative,
   frameGradientClass, frameBorderClass, cardBgClass,
   goldAccentClass, cornerBorderClass, dividerBorderClass,
   qrContainerClass, passCodeClass

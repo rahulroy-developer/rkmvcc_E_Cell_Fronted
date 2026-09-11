@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Video, Plus, Calendar, Clock, ExternalLink, Users, X, CheckCircle2 } from 'lucide-react';
+import { Video, Plus, Calendar, Clock, ExternalLink, X, CheckCircle2 } from 'lucide-react';
 import { PortalDashboardLayout } from '../../layouts/PortalDashboardLayout';
 import api from '../../services/api';
 

@@ -1,3 +1,9 @@
+/**
+ * @file authMiddleware.js
+ * @description Express middleware for decoding and verifying JWTs.
+ * Implements role-based cascading fallback (Member -> Admin -> Super Admin) 
+ * to ensure that higher-tier roles can always access lower-tier endpoints.
+ */
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 

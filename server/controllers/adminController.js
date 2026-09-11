@@ -1,3 +1,9 @@
+/**
+ * @file adminController.js
+ * @description Core business logic for Admin and Super Admin operations.
+ * Handles member verification, task assignment, team management, and the
+ * 3-Admin Consensus Quorum system for critical governance actions.
+ */
 import { User } from '../models/User.js';
 import { Task } from '../models/Task.js';
 import { Notice } from '../models/Notice.js';

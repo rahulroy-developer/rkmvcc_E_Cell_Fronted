@@ -27,7 +27,7 @@ const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.C
 const generalStorage = hasCloudinary
   ? new CloudinaryStorage({
       cloudinary: cloudinary,
-      params: async (req, file) => ({
+      params: async (_req, _file) => ({
         folder: 'ecell_docs',
         resource_type: 'auto',
       })

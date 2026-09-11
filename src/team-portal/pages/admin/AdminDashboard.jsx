@@ -17,8 +17,6 @@ export const AdminDashboard = () => {
     pendingApprovals: 0,
     publishedNotices: 0
   });
-  const [loading, setLoading] = useState(true);
-
   useEffect(() => {
     const fetchMetrics = async () => {
       try {
@@ -28,8 +26,6 @@ export const AdminDashboard = () => {
         }
       } catch (err) {
         console.error('Failed to load admin metrics:', err);
-      } finally {
-        setLoading(false);
       }
     };
     fetchMetrics();

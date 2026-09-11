@@ -471,6 +471,7 @@ export const BentoCardGrid = ({ children, gridRef, className = '' }) => (
   </div>
 );
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useMobileDetection = () => {
   const [isMobile, setIsMobile] = useState(false);
 
