@@ -4,7 +4,7 @@ import { X, ArrowRight, ShieldCheck } from 'lucide-react';
 
 import GlareHover from './animations/GlareHover';
 
-const navLinks = ['Home', 'About', 'Events', 'Team', 'Contact'];
+const navLinks = ['Home', 'About', 'Events', 'Team', 'Gallery', 'Contact'];
 
 // Merged: Uses your 'onNavClick' for the curtain, but adds your brother's mobile state
 const Navbar = ({ isZoomed, activeSection, onNavClick }) => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, MapPin, Phone, Send, User, MessageSquare } from 'lucide-react';
+import Footer from './Footer';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -21,7 +22,7 @@ const itemVariants = {
   }
 };
 
-const Contact = () => {
+const Contact = ({ onNavClick }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isHovered, setIsHovered] = useState(false);
 
@@ -39,7 +40,7 @@ const Contact = () => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
       // Internal scroll for safety
-      className="relative z-20 w-full min-h-screen h-screen overflow-y-auto overflow-x-hidden bg-[#050505] text-zinc-50 pt-32 pb-24 hide-scrollbar"
+      className="relative z-20 flex flex-col justify-between w-full min-h-screen h-screen overflow-y-auto overflow-x-hidden bg-[#050505] text-zinc-50 pt-32 hide-scrollbar"
     >
       {/* Vercel-style Faded Grid Background */}
       <div
@@ -53,7 +54,7 @@ const Contact = () => {
       {/* Subtle background glow */}
       <div className="fixed top-[20%] left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[#8ab4f8]/5 blur-[150px] pointer-events-none -z-10 rounded-full" />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-12">
+      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-12 shrink-0 pb-20 w-full">
         {/* --- HEADER --- */}
         <div className="flex flex-col items-center text-center gap-6 mb-20">
           <motion.div
@@ -232,6 +233,8 @@ const Contact = () => {
 
         </motion.div>
       </div>
+      
+      <Footer onNavClick={onNavClick} />
     </motion.section>
   );
 };

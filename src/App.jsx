@@ -13,6 +13,7 @@ import About from './components/About';
 import Events from './components/Events';
 import Team from './components/Team';
 import Notice from './components/Notice';
+import Gallery from './components/Gallery';
 import Contact from './components/Contact';
 import ClickSpark from './components/animations/ClickSpark';
 
@@ -52,7 +53,7 @@ function App() {
       // ==========================================
       // UX FIX: Natural Scrolling for Notice/Team/Events/Contact Pages
       // ==========================================
-      if (activeSection === 'notice' || activeSection === 'team' || activeSection === 'events' || activeSection === 'contact') {
+      if (['notice', 'team', 'events', 'gallery', 'contact'].includes(activeSection)) {
         // If scrolling down, OR scrolling up but not yet at the top of the page:
         if (e.deltaY > 0 || window.scrollY > 0) {
           accumulatedScroll.current = 0; // Prevent stored inertia
@@ -68,7 +69,7 @@ function App() {
       }, 100);
 
       // Require a slightly harder swipe to leave scrollable pages
-      const scrollThreshold = (activeSection === 'notice' || activeSection === 'team' || activeSection === 'events' || activeSection === 'contact') ? 80 : 60;
+      const scrollThreshold = ['notice', 'team', 'events', 'gallery', 'contact'].includes(activeSection) ? 80 : 60;
 
       if (accumulatedScroll.current > scrollThreshold) {
         if (activeSection === 'hero') {
@@ -113,6 +114,73 @@ function App() {
     }
   };
 
+  // 4. MOBILE TOUCH SWIPE NAVIGATION
+  useEffect(() => {
+    if (!isZoomed || initialLoading) return;
+
+    let touchStartY = 0;
+
+    const handleTouchStart = (e) => {
+      touchStartY = e.touches[0].clientY;
+    };
+
+    const handleTouchMove = (e) => {
+      // Prevent default scrolling on fixed sections to make swipe feel like a page transition
+      if (['hero', 'about'].includes(activeSection)) {
+        e.preventDefault();
+      }
+    };
+
+    const handleTouchEnd = (e) => {
+      if (isThrottled.current) return;
+
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaY = touchStartY - touchEndY; // Positive means swipe up
+
+      // Allow natural scroll if inside a scrolling page
+      if (['notice', 'team', 'events', 'gallery', 'contact'].includes(activeSection)) {
+        if (deltaY > 0 || window.scrollY > 0) return;
+      }
+
+      if (Math.abs(deltaY) > 50) { // 50px swipe threshold
+        if (deltaY > 0) { // Swiped UP -> Go next
+          if (activeSection === 'hero') {
+            setActiveSection('about');
+            applyThrottle();
+          } else if (activeSection === 'about') {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            setActiveSection('notice');
+            applyThrottle();
+          }
+        } else { // Swiped DOWN -> Go previous
+          if (activeSection === 'notice' && window.scrollY === 0) {
+            setActiveSection('about');
+            applyThrottle();
+          } else if (activeSection === 'about') {
+            setActiveSection('hero');
+            applyThrottle();
+          }
+        }
+      }
+    };
+
+    const applyThrottle = () => {
+      isThrottled.current = true;
+      setTimeout(() => { isThrottled.current = false; }, 1000);
+    };
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    // passive: false is needed for preventDefault on touchmove
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [activeSection, isZoomed, initialLoading]);
+
   return (
     // We wrap your entire app structure inside his new ClickSpark component
     <ClickSpark sparkColor="#8ab4f8" sparkCount={8}>
@@ -127,10 +195,11 @@ function App() {
           <AnimatePresence mode="wait">
             {activeSection === 'hero' && <Hero key="hero" isZoomed={isZoomed} />}
             {activeSection === 'about' && <About key="about" />}
-            {activeSection === 'notice' && <Notice key="notice" />}
-            {activeSection === 'events' && <Events key="events" />}
-            {activeSection === 'team' && <Team key="team" />}
-            {activeSection === 'contact' && <Contact key="contact" />}
+            {activeSection === 'notice' && <Notice key="notice" onNavClick={handleNavClick} />}
+            {activeSection === 'events' && <Events key="events" onNavClick={handleNavClick} />}
+            {activeSection === 'team' && <Team key="team" onNavClick={handleNavClick} />}
+            {activeSection === 'gallery' && <Gallery key="gallery" onNavClick={handleNavClick} />}
+            {activeSection === 'contact' && <Contact key="contact" onNavClick={handleNavClick} />}
           </AnimatePresence>
         </div>
 

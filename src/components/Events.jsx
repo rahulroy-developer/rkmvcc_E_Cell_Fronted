@@ -4,6 +4,7 @@ import {
   Calendar, Clock, MapPin, ArrowUpRight, Sparkles, User,
   Lightbulb, Rocket, TrendingUp, BarChart3, DollarSign, Settings, Users, Award
 } from 'lucide-react';
+import Footer from './Footer';
 
 // ==========================================
 // 1. DATA CONSTANTS
@@ -91,9 +92,71 @@ const OrbitalEcosystem = () => {
 };
 
 // ==========================================
-// 3. MAIN PAGE COMPONENT
+// 4. HELPER COMPONENTS FOR CARDS
 // ==========================================
-const Events = () => {
+const EventCard = ({ event, isMobile }) => (
+  <div
+    className={`group relative flex flex-col justify-between rounded-2xl border border-white/5 bg-white/[0.02] p-6 md:p-8 shadow-sm backdrop-blur-sm transition-all duration-500 hover:bg-[#8ab4f8]/[0.02] hover:border-[#8ab4f8]/50 hover:shadow-[0_0_30px_rgba(138,180,248,0.15)] ${isMobile ? 'shrink-0 w-[85vw]' : 'w-full'}`}
+  >
+    <div className="absolute inset-0 bg-gradient-to-br from-[#8ab4f8]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none" />
+    <div className="relative z-10">
+      <div className="flex items-center justify-between mb-6">
+        <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-300 transition-colors group-hover:border-[#8ab4f8]/40 group-hover:text-[#8ab4f8]">
+          {event.tag}
+        </div>
+        <div className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-zinc-400 group-hover:bg-[#8ab4f8]/10 group-hover:border-[#8ab4f8]/30 group-hover:text-[#8ab4f8] transition-all duration-300">
+          <Calendar className="w-4 h-4" />
+        </div>
+      </div>
+      <h3 className="text-2xl font-bold tracking-tight text-white mb-3">{event.title}</h3>
+      <p className="text-sm text-zinc-400 leading-relaxed mb-8 group-hover:text-zinc-300 transition-colors duration-300">{event.description}</p>
+    </div>
+    <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6 pt-6 border-t border-white/5 group-hover:border-[#8ab4f8]/20 transition-colors duration-300 mt-auto">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors duration-300">
+          <Clock className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#8ab4f8]" />
+          <span>{event.date} • {event.time}</span>
+        </div>
+        <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors duration-300">
+          <MapPin className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#8ab4f8]" />
+          <span>{event.location}</span>
+        </div>
+      </div>
+      <button className="inline-flex items-center justify-center rounded-lg text-sm font-semibold transition-all bg-white text-black hover:bg-[#8ab4f8] hover:scale-[1.02] active:scale-95 h-10 px-5 group/btn shadow-[0_0_15px_rgba(255,255,255,0.1)] hover:shadow-[0_0_20px_rgba(138,180,248,0.4)] shrink-0">
+        Register
+        <ArrowUpRight className="ml-2 w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+      </button>
+    </div>
+  </div>
+);
+
+const SpeakerCard = ({ speaker, isMobile }) => (
+  <div
+    className={`group relative rounded-2xl border border-white/5 bg-white/[0.02] overflow-hidden transition-all duration-500 hover:bg-[#8ab4f8]/[0.02] hover:border-[#8ab4f8]/50 hover:shadow-[0_0_30px_rgba(138,180,248,0.15)] ${isMobile ? 'shrink-0 w-[75vw] sm:w-[50vw]' : 'w-full'}`}
+  >
+    <div className="aspect-[4/3] overflow-hidden relative">
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/40 to-transparent z-10 opacity-90 group-hover:opacity-60 transition-opacity duration-500" />
+      <img src={speaker.image} alt={speaker.name} className="w-full h-full object-cover grayscale opacity-60 transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 group-hover:opacity-100" />
+    </div>
+    <div className="relative z-20 p-6 md:p-8 -mt-12">
+      <div className="flex items-center gap-2 mb-4">
+        <Sparkles className="w-4 h-4 text-zinc-400 group-hover:text-[#8ab4f8] transition-colors duration-500" />
+        <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 group-hover:text-white transition-colors duration-500">{speaker.company}</span>
+      </div>
+      <h3 className="text-xl font-bold text-white mb-1 transition-colors duration-300">{speaker.name}</h3>
+      <p className="text-sm font-medium text-zinc-500 mb-5 group-hover:text-[#8ab4f8] transition-colors duration-500">{speaker.role}</p>
+      <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3 group-hover:text-zinc-300 transition-colors duration-500">"{speaker.description}"</p>
+    </div>
+    <div className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center opacity-0 -translate-y-2 transition-all duration-500 group-hover:opacity-100 group-hover:translate-y-0 group-hover:border-[#8ab4f8]/40 group-hover:bg-[#8ab4f8]/20">
+      <User className="w-4 h-4 text-white group-hover:text-[#8ab4f8] transition-colors" />
+    </div>
+  </div>
+);
+
+// ==========================================
+// 5. MAIN PAGE COMPONENT
+// ==========================================
+const Events = ({ onNavClick }) => {
   const [activeTab, setActiveTab] = useState('events');
 
   // Scroll Animation Configurations
@@ -266,90 +329,79 @@ const Events = () => {
           {/* DYNAMIC GRIDS */}
           <AnimatePresence mode="wait">
 
-            {/* EVENTS GRID */}
+            {/* EVENTS LIST */}
             {activeTab === 'events' && (
               <motion.div
                 key="events"
-                variants={staggerContainer}
-                initial="hidden"
-                animate="visible"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+                className="w-full relative"
               >
-                {events.map((event) => (
+                {/* --- DESKTOP PREMIUM GRID --- */}
+                <div className="hidden md:grid grid-cols-2 gap-6 w-full">
+                  {events.map((event) => (
+                    <EventCard key={`desktop-${event.id}`} event={event} />
+                  ))}
+                </div>
+
+                {/* --- MOBILE MARQUEE --- */}
+                <div className="md:hidden w-[calc(100%+3rem)] -mx-6 overflow-hidden relative [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
                   <motion.div
-                    key={event.id}
-                    variants={fadeUp}
-                    className="group relative flex flex-col justify-between rounded-2xl border border-white/5 bg-white/[0.02] p-8 shadow-sm backdrop-blur-sm transition-all duration-500 hover:bg-[#8ab4f8]/[0.02] hover:border-[#8ab4f8]/50 hover:shadow-[0_0_30px_rgba(138,180,248,0.15)]"
+                    className="flex w-max"
+                    animate={{ x: ["0%", "-50%"] }}
+                    transition={{ duration: 40, ease: "linear", repeat: Infinity }}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#8ab4f8]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none" />
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-300 transition-colors group-hover:border-[#8ab4f8]/40 group-hover:text-[#8ab4f8]">
-                          {event.tag}
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-zinc-400 group-hover:bg-[#8ab4f8]/10 group-hover:border-[#8ab4f8]/30 group-hover:text-[#8ab4f8] transition-all duration-300">
-                          <Calendar className="w-4 h-4" />
-                        </div>
-                      </div>
-                      <h3 className="text-2xl font-bold tracking-tight text-white mb-3">{event.title}</h3>
-                      <p className="text-sm text-zinc-400 leading-relaxed mb-8 group-hover:text-zinc-300 transition-colors duration-300">{event.description}</p>
+                    <div className="flex gap-4 pr-4 w-max items-stretch">
+                      {events.map((event) => (
+                        <EventCard key={`mobile-set1-${event.id}`} event={event} isMobile />
+                      ))}
                     </div>
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-white/5 group-hover:border-[#8ab4f8]/20 transition-colors duration-300">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors duration-300">
-                          <Clock className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#8ab4f8]" />
-                          <span>{event.date} • {event.time}</span>
-                        </div>
-                        <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-400 group-hover:text-zinc-300 transition-colors duration-300">
-                          <MapPin className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#8ab4f8]" />
-                          <span>{event.location}</span>
-                        </div>
-                      </div>
-                      <button className="inline-flex items-center justify-center rounded-lg text-sm font-semibold transition-all bg-white text-black hover:bg-[#8ab4f8] hover:scale-[1.02] active:scale-95 h-10 px-5 group/btn shadow-[0_0_15px_rgba(255,255,255,0.1)] hover:shadow-[0_0_20px_rgba(138,180,248,0.4)]">
-                        Register
-                        <ArrowUpRight className="ml-2 w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-                      </button>
+                    <div className="flex gap-4 pr-4 w-max items-stretch">
+                      {events.map((event) => (
+                        <EventCard key={`mobile-set2-${event.id}`} event={event} isMobile />
+                      ))}
                     </div>
                   </motion.div>
-                ))}
+                </div>
               </motion.div>
             )}
 
-            {/* SPEAKERS GRID */}
+            {/* SPEAKERS LIST */}
             {activeTab === 'speakers' && (
               <motion.div
                 key="speakers"
-                variants={staggerContainer}
-                initial="hidden"
-                animate="visible"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                className="w-full relative"
               >
-                {speakers.map((speaker) => (
+                {/* --- DESKTOP PREMIUM GRID --- */}
+                <div className="hidden md:grid grid-cols-3 gap-6 w-full">
+                  {speakers.map((speaker) => (
+                    <SpeakerCard key={`desktop-${speaker.id}`} speaker={speaker} />
+                  ))}
+                </div>
+
+                {/* --- MOBILE MARQUEE --- */}
+                <div className="md:hidden w-[calc(100%+3rem)] -mx-6 overflow-hidden relative [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
                   <motion.div
-                    key={speaker.id}
-                    variants={fadeUp}
-                    className="group relative rounded-2xl border border-white/5 bg-white/[0.02] overflow-hidden transition-all duration-500 hover:bg-[#8ab4f8]/[0.02] hover:border-[#8ab4f8]/50 hover:shadow-[0_0_30px_rgba(138,180,248,0.15)]"
+                    className="flex w-max"
+                    animate={{ x: ["0%", "-50%"] }}
+                    transition={{ duration: 40, ease: "linear", repeat: Infinity }}
                   >
-                    <div className="aspect-[4/3] overflow-hidden relative">
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/40 to-transparent z-10 opacity-90 group-hover:opacity-60 transition-opacity duration-500" />
-                      <img src={speaker.image} alt={speaker.name} className="w-full h-full object-cover grayscale opacity-60 transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105 group-hover:opacity-100" />
+                    <div className="flex gap-4 pr-4 w-max items-stretch">
+                      {speakers.map((speaker) => (
+                        <SpeakerCard key={`mobile-set1-${speaker.id}`} speaker={speaker} isMobile />
+                      ))}
                     </div>
-                    <div className="relative z-20 p-8 -mt-12">
-                      <div className="flex items-center gap-2 mb-4">
-                        <Sparkles className="w-4 h-4 text-zinc-400 group-hover:text-[#8ab4f8] transition-colors duration-500" />
-                        <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 group-hover:text-white transition-colors duration-500">{speaker.company}</span>
-                      </div>
-                      <h3 className="text-xl font-bold text-white mb-1 transition-colors duration-300">{speaker.name}</h3>
-                      <p className="text-sm font-medium text-zinc-500 mb-5 group-hover:text-[#8ab4f8] transition-colors duration-500">{speaker.role}</p>
-                      <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3 group-hover:text-zinc-300 transition-colors duration-500">"{speaker.description}"</p>
-                    </div>
-                    <div className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center opacity-0 -translate-y-2 transition-all duration-500 group-hover:opacity-100 group-hover:translate-y-0 group-hover:border-[#8ab4f8]/40 group-hover:bg-[#8ab4f8]/20">
-                      <User className="w-4 h-4 text-white group-hover:text-[#8ab4f8] transition-colors" />
+                    <div className="flex gap-4 pr-4 w-max items-stretch">
+                      {speakers.map((speaker) => (
+                        <SpeakerCard key={`mobile-set2-${speaker.id}`} speaker={speaker} isMobile />
+                      ))}
                     </div>
                   </motion.div>
-                ))}
+                </div>
               </motion.div>
             )}
 
@@ -357,6 +409,7 @@ const Events = () => {
         </motion.div>
 
       </div>
+      <Footer onNavClick={onNavClick} />
     </motion.section>
   );
 };
